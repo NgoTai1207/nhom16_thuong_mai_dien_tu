@@ -86,7 +86,7 @@ class BoPhanTich:
 
     @property
     def so_ngay_quan_sat(self) -> int:
-        """Tra ve tong so ngay co phat sinh don hang trong tap du lieu.
+        """Tra ve tong so ngay co don hang trong tap du lieu.
 
         Tham so:
             Khong co.
@@ -118,7 +118,7 @@ class BoPhanTich:
         """
         return f"BoPhanTich(so_dong={len(self)}, so_ngay={self.so_ngay_quan_sat})"
 
-    def tinh_tong_quan_theo_ngay(self) -> dict[str, float | int]:
+    def tinh_tong_hop_theo_ngay(self) -> dict[str, float | int]:
         """Tinh tong so don, tong doanh thu delivered va trung binh theo ngay.
 
         Tham so:
@@ -140,6 +140,86 @@ class BoPhanTich:
             "doanh_thu_trung_binh_ngay": round(tong_doanh_thu / so_ngay, 2),
         }
 
+    def thong_ke_theo_thang(self) -> pd.DataFrame:
+        """Tong hop so don hang va doanh thu delivered theo tung thang.
+
+        Tham so:
+            Khong co.
+
+        Tra ve:
+            Bang DataFrame gom cac cot thang, so_don_hang, so_don_thanh_cong,
+            doanh_thu va gia_tri_trung_binh_don.
+        """
+        tong_don = (
+            self._df.groupby("thang", as_index=False)["ma_don_hang"]
+            .nunique()
+            .rename(columns={"ma_don_hang": "so_don_hang"})
+        )
+        don_giao = self._df[self._df["trang_thai"] == "delivered"]
+        chi_so_giao = (
+            don_giao.groupby("thang", as_index=False)
+            .agg(
+                so_don_thanh_cong=("ma_don_hang", "nunique"),
+                doanh_thu=("tong_tien", "sum"),
+            )
+        )
+        ket_qua = pd.merge(tong_don, chi_so_giao, on="thang", how="left")
+        ket_qua["so_don_thanh_cong"] = ket_qua["so_don_thanh_cong"].fillna(0).astype(int)
+        ket_qua["doanh_thu"] = ket_qua["doanh_thu"].fillna(0.0).round(2)
+        don_hop_le = ket_qua["so_don_thanh_cong"].replace(0, pd.NA)
+        ket_qua["gia_tri_trung_binh_don"] = (
+            (ket_qua["doanh_thu"] / don_hop_le).fillna(0.0).astype(float).round(2)
+        )
+        return ket_qua.sort_values("thang").reset_index(drop=True)
+
+    def so_sanh_ngay_le_va_ngay_thuong(self) -> pd.DataFrame:
+        """So sanh so don va doanh thu trung binh ngay giua ngay le va ngay thuong.
+
+        Tham so:
+            Khong co.
+
+        Tra ve:
+            Bang DataFrame gom loai_ngay, so_ngay, so_don_hang, doanh_thu,
+            don_trung_binh_ngay va doanh_thu_trung_binh_ngay.
+        """
+        chung_theo_loai = (
+            self._df.groupby("loai_ngay", as_index=False)
+            .agg(
+                so_ngay=("ngay", "nunique"),
+                so_don_hang=("ma_don_hang", "nunique"),
+            )
+        )
+        don_giao = self._df[self._df["trang_thai"] == "delivered"]
+        doanh_thu_loai = (
+            don_giao.groupby("loai_ngay", as_index=False)["tong_tien"]
+            .sum()
+            .rename(columns={"tong_tien": "doanh_thu"})
+        )
+        ket_qua = pd.merge(chung_theo_loai, doanh_thu_loai, on="loai_ngay", how="left")
+        ket_qua["doanh_thu"] = ket_qua["doanh_thu"].fillna(0.0).round(2)
+        ket_qua["don_trung_binh_ngay"] = (
+            ket_qua["so_don_hang"] / ket_qua["so_ngay"]
+        ).round(2)
+        ket_qua["doanh_thu_trung_binh_ngay"] = (
+            ket_qua["doanh_thu"] / ket_qua["so_ngay"]
+        ).round(2)
+        return ket_qua.sort_values("loai_ngay").reset_index(drop=True)
+
+    def tong_hop(self) -> dict[str, dict[str, float | int] | pd.DataFrame]:
+        """Tong hop toan bo ket qua thong ke chinh phuc vu bao cao va ve bieu do.
+
+        Tham so:
+            Khong co.
+
+        Tra ve:
+            Tu dien chua tong_quan, theo_thang va so_sanh_ngay_le.
+        """
+        return {
+            "tong_quan": self.tinh_tong_hop_theo_ngay(),
+            "theo_thang": self.thong_ke_theo_thang(),
+            "so_sanh_ngay_le": self.so_sanh_ngay_le_va_ngay_thuong(),
+        }
+
 
 if __name__ == "__main__":
     du_lieu_mau = pd.DataFrame({
@@ -156,8 +236,13 @@ if __name__ == "__main__":
         ],
     })
     bo_pt = BoPhanTich(du_lieu_mau)
+    ket_qua_tong_hop = bo_pt.tong_hop()
     print(repr(bo_pt))
-    print("Tong quan theo ngay:", bo_pt.tinh_tong_quan_theo_ngay())
+    print("Tong hop theo ngay:", ket_qua_tong_hop["tong_quan"])
+    print("\nThong ke theo thang:")
+    print(ket_qua_tong_hop["theo_thang"])
+    print("\nSo sanh ngay le va ngay thuong:")
+    print(ket_qua_tong_hop["so_sanh_ngay_le"])
 
     for ten_ca, bang_loi in [
         ("bang rong", pd.DataFrame()),
