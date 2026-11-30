@@ -1,7 +1,10 @@
 from pathlib import Path
 import pandas as pd
 import yaml
-from lop_co_so import NguonDuLieu
+try:
+    from lop_co_so import NguonDuLieu
+except ImportError:
+    from olist.lop_co_so import NguonDuLieu
 
 TEP_CAU_HINH = Path("cau_hinh.yaml")
 
@@ -26,6 +29,12 @@ COT_ORDER_ITEMS = {
     "freight_value": "phi_van_chuyen",
 }
 
+COT_HOLIDAYS = {
+    "date": "ngay",
+    "unnamed: 1": "ngay_trong_tuan",
+    "name": "ten_ngay_le",
+    "type": "loai_ngay_le",
+}
 
 def doc_cau_hinh(duong_dan = TEP_CAU_HINH):
     """Doc tep cau hinh YAML va tra ve dict tham so."""
@@ -124,3 +133,41 @@ class NguonOrderItem(NguonDuLieu):
         df_tho = doc_csv_tho(self.duong_dan)                                # Doc tep CSV tho
         self.dataframe = xu_ly_ten_cot(df_tho, COT_ORDER_ITEMS)             # Kiem tra va doi ten cot
         return self.dataframe
+
+
+class NguonHoliday(NguonDuLieu):
+    """Lop nap du lieu tu bang ngay le holidays."""
+
+    def __init__(self, duong_dan):
+        super().__init__(duong_dan, ten_bang = "holidays")                  # Goi khoi tao lop cha voi ten bang holidays
+
+    def nap(self):
+        """Nap du lieu bang holidays, bo dong trong va doi ten cot."""
+        
+        df_tho = doc_csv_tho(self.duong_dan, bo_dong_trong = True)            # Doc CSV tho va xoa cac dong trong
+        self.dataframe = xu_ly_ten_cot(df_tho, COT_HOLIDAYS)                # Kiem tra va doi ten cot sang tieng Viet
+        return self.dataframe
+
+
+def chon_lop_nguon(duong_dan):
+    """Doi chieu tep cau_hinh.yaml de chon dung lop cho nguon du lieu."""
+    
+    cau_hinh = doc_cau_hinh()                                                       # Doc cau_hinh.yaml thanh dict
+    ds_duong_dan = cau_hinh.get("duong_dan", {})
+    ten_tep = Path(duong_dan).name.lower()                                          # Tach ten cua tep tu duong dan
+
+    if ten_tep == Path(ds_duong_dan.get("data_orders", "")).name.lower():           # Doi chieu xem cac ten tep co dung voi khai bao trong cau_hinh.yaml khong
+        return NguonOrder
+    if ten_tep == Path(ds_duong_dan.get("data_items", "")).name.lower():
+        return NguonOrderItem
+    if ten_tep == Path(ds_duong_dan.get("data_holidays", "")).name.lower():
+        return NguonHoliday
+    raise ValueError(f"Loi: Khong nhan dien duoc nguon du lieu cho tep '{ten_tep}'.")
+
+
+def nap_du_lieu(duong_dan):
+    """Chon dung lop theo cau hinh, tao doi tuong va goi nap()."""
+    
+    lop_nguon = chon_lop_nguon(duong_dan)                                   # Xac dinh class tuong ung voi ten tep
+    doi_tuong = lop_nguon(duong_dan)                                        # Khoi tao doi tuong tu class da chon
+    return doi_tuong.nap()                                                  # Goi phuong thuc nap() cua doi tuong
