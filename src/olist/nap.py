@@ -1,0 +1,126 @@
+from pathlib import Path
+import pandas as pd
+import yaml
+from lop_co_so import NguonDuLieu
+
+TEP_CAU_HINH = Path("cau_hinh.yaml")
+
+COT_ORDERS = {
+    "order_id": "ma_don_hang",
+    "customer_id": "ma_khach_hang",
+    "order_status": "trang_thai",
+    "order_purchase_timestamp": "ngay_dat_hang",
+    "order_approved_at": "thoi_gian_duyet_don",
+    "order_delivered_carrier_date": "ngay_van_chuyen_kho",
+    "order_delivered_customer_date": "ngay_giao_khach",
+    "order_estimated_delivery_date": "ngay_du_kien",
+}
+
+COT_ORDER_ITEMS = {
+    "order_id": "ma_don_hang",
+    "order_item_id": "ma_san_pham_trong_don",
+    "product_id": "ma_san_pham",
+    "seller_id": "ma_nguoi_ban",
+    "shipping_limit_date": "ngay_giao_cham_nhat",
+    "price": "gia_tien",
+    "freight_value": "phi_van_chuyen",
+}
+
+
+def doc_cau_hinh(duong_dan = TEP_CAU_HINH):
+    """Doc tep cau hinh YAML va tra ve dict tham so."""
+    
+    p = Path(duong_dan)
+    if not p.exists():
+        raise FileNotFoundError(f"Loi: Khong tim thay tep cau hinh tai '{p}'.")
+    noi_dung = p.read_text(encoding = "utf-8")            # Doc toan bo chu trong tep YAML thanh mot chuoi van ban
+    du_lieu = yaml.safe_load(noi_dung)                  # Chuyen van ban da doc do thanh ngon dict cua python
+    
+    if du_lieu is None:
+        return {}
+    return du_lieu
+
+
+def kiem_tra_tep_csv(duong_dan):
+    """Kiem tra tep ton tai, dung dinh dang CSV va khong bi rong."""
+    
+    p = Path(duong_dan)
+    if not p.exists():                                                      # Kiem tra ton tai tep
+        raise FileNotFoundError(f"Loi: Khong tim thay tep tai '{p}'.")
+    if p.suffix.lower() != ".csv":                                          # Kiem tra dung duoi .csv
+        raise ValueError(f"Loi: Tep '{p.name}' sai dinh dang (yeu cau .csv).")
+    if p.stat().st_size == 0:                                               # Kiem tra tep 0 byte hay la tep rong
+        raise ValueError(f"Loi: Tep '{p.name}' rong.")
+
+
+def doc_csv_tho(duong_dan, bo_dong_trong = False):
+    """Doc du lieu CSV tho, kiem tra loi dinh dang va bang rong."""
+    
+    p = Path(duong_dan)
+    kiem_tra_tep_csv(p)
+    try:
+        df = pd.read_csv(p, encoding = "utf-8-sig", skip_blank_lines = False)
+    except Exception as loi:
+        raise ValueError(f"Loi dinh dang khi doc tep '{p.name}': {loi}")
+    
+    if bo_dong_trong:                                                       # Xoa dong trong neu can
+        df = xoa_dong_trong(df)
+    if df.empty:                                                            # Kiem tra DataFrame rong
+        raise ValueError(f"Loi: Du lieu trong tep '{p.name}' bi rong.")
+    return df
+
+
+def xoa_dong_trong(df):
+    """Tra ve ban sao DataFrame da loai bo cac dong trong hoan toan."""
+    
+    return df.dropna(how = "all").copy()
+
+
+def xu_ly_ten_cot(df, cot_bat_buoc):
+    """Kiem tra cot bat buoc va chuan hoa ten cot sang tieng Viet."""
+    
+    kq = df.copy()
+    ten_goc = {}
+    for cot in kq.columns:                                                # Chuan hoa ten cot goc ve chu thuong
+        ten = str(cot).strip().lower()
+        ten_goc[ten] = cot
+
+    ds_chon = []
+    ten_moi = []
+    for cot_en, cot_vi in cot_bat_buoc.items():                           # Kiem tra du cot va lap danh sach doi ten cac cot tu tieng Anh sang tieng Viet
+        if cot_en not in ten_goc:
+            raise ValueError(f"Loi: Thieu cot bat buoc '{cot_en}'.")
+        ds_chon.append(ten_goc[cot_en])
+        ten_moi.append(cot_vi)
+
+    kq = kq[ds_chon].copy()                     # Loc lai cac cot va doi ten tieng Viet
+    kq.columns = ten_moi
+    return kq
+
+
+class NguonOrder(NguonDuLieu):
+    """Lop nap du lieu tu bang don hang orders."""
+
+    def __init__(self, duong_dan):                                      # Goi khoi tao lop cha voi ten bang orders
+        super().__init__(duong_dan, ten_bang = "orders")
+
+    def nap(self):
+        """Nap du lieu bang orders va doi ten cot sang tieng Viet."""
+        
+        df_tho = doc_csv_tho(self.duong_dan)                                # Doc tep CSV tho
+        self.dataframe = xu_ly_ten_cot(df_tho, COT_ORDERS)                  # Kiem tra va doi ten cot
+        return self.dataframe
+
+
+class NguonOrderItem(NguonDuLieu):
+    """Lop nap du lieu tu bang chi tiet don hang order_items."""
+
+    def __init__(self, duong_dan):                                      # Goi khoi tao lop cha voi ten bang orders items
+        super().__init__(duong_dan, ten_bang = "order_items")
+
+    def nap(self):
+        """Nap du lieu bang order_items va doi ten cot sang tieng Viet."""
+        
+        df_tho = doc_csv_tho(self.duong_dan)                                # Doc tep CSV tho
+        self.dataframe = xu_ly_ten_cot(df_tho, COT_ORDER_ITEMS)             # Kiem tra va doi ten cot
+        return self.dataframe
