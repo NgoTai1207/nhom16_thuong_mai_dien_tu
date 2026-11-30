@@ -8,7 +8,7 @@ except ImportError:
 
 TEP_CAU_HINH = Path("cau_hinh.yaml")
 
-COT_ORDERS = {
+COT_ORDERS = {                                                  # Tu dien dinh nghia ten cot chuan tieng Viet cho bang orders
     "order_id": "ma_don_hang",
     "customer_id": "ma_khach_hang",
     "order_status": "trang_thai",
@@ -19,7 +19,7 @@ COT_ORDERS = {
     "order_estimated_delivery_date": "ngay_du_kien",
 }
 
-COT_ORDER_ITEMS = {
+COT_ORDER_ITEMS = {                                             # Tu dien dinh nghia ten cot chuan tieng Viet cho bang orders_items
     "order_id": "ma_don_hang",
     "order_item_id": "ma_san_pham_trong_don",
     "product_id": "ma_san_pham",
@@ -29,9 +29,9 @@ COT_ORDER_ITEMS = {
     "freight_value": "phi_van_chuyen",
 }
 
-COT_HOLIDAYS = {
+COT_HOLIDAYS = {                                                # Tu dien dinh nghia ten cot chuan tieng Viet cho bang holidays
     "date": "ngay",
-    "unnamed: 1": "ngay_trong_tuan",
+    "unnamed: 1_level_1": "ngay_trong_tuan",
     "name": "ten_ngay_le",
     "type": "loai_ngay_le",
 }
@@ -171,3 +171,64 @@ def nap_du_lieu(duong_dan):
     lop_nguon = chon_lop_nguon(duong_dan)                                   # Xac dinh class tuong ung voi ten tep
     doi_tuong = lop_nguon(duong_dan)                                        # Khoi tao doi tuong tu class da chon
     return doi_tuong.nap()                                                  # Goi phuong thuc nap() cua doi tuong
+
+# Chay thu
+if __name__ == "__main__":
+    print("1. KIEM THU TRUONG HOP BINH THUONG")                         # Kiem tra cac truong hop binh thuong khong loi
+
+    cau_hinh = doc_cau_hinh()
+    ds_duong_dan = cau_hinh.get("duong_dan", {})
+
+    # Kiem thu @classmethod tao_va_nap() va __repr__() tren 3 lop con
+    nguon_orders = NguonOrder.tao_va_nap(ds_duong_dan["data_orders"])           # Khoi tao va nap nhanh bang nguon_orders
+    print(f"{repr(nguon_orders)}")
+    print(f"Cot orders: {list(nguon_orders.dataframe.columns)}" + "\n")  
+
+    nguon_items = NguonOrderItem.tao_va_nap(ds_duong_dan["data_items"])         # Khoi tao va nap nhanh bang nguon_items
+    print(f"{repr(nguon_items)}")
+    print(f"Cot order_items: {list(nguon_items.dataframe.columns)}" + "\n")
+
+    nguon_holidays = NguonHoliday.tao_va_nap(ds_duong_dan["data_holidays"])     # Khoi tao va nap nhanh bang holidays
+    print(f"{repr(nguon_holidays)}")
+    print(f"Cot holidays: {list(nguon_holidays.dataframe.columns)}" + "\n")
+    
+    # Kiem thu ham dieu phoi nap_du_lieu()
+    df_test = nap_du_lieu(ds_duong_dan["data_holidays"])
+    print(f"Ham nap_du_lieu() tra ve DataFrame gom {len(df_test)} dong.")
+
+    print("\n" + "-" * 60 + "\n")
+
+    print("2. KIEM THU CAC TRUONG HOP LOI DAU VAO")                         # Kiem tra thu cac truong hop loi dac biet
+
+    # Loi 1: Khong tim thay file
+    try:
+        NguonOrder("data/raw/tep_khong_ton_tai.csv").nap()
+    except FileNotFoundError as loi:
+        print(f"Loi khong tim thay file -> {loi}" + "\n")
+
+    # Loi 2: File sai dinh dang (khong phai .csv)
+    tep_sai_duoi = Path("data/tam_sai.txt")
+    tep_sai_duoi.write_text("noi dung gia", encoding = "utf-8")
+    try:
+        kiem_tra_tep_csv(tep_sai_duoi)
+    except ValueError as loi:
+        print(f"Loi sai dinh dang -> {loi}" + "\n")
+    tep_sai_duoi.unlink()
+
+    # Loi 3: File rong (0 byte)
+    tep_rong = Path("data/tam_rong.csv")
+    tep_rong.write_text("", encoding = "utf-8")
+    try:
+        kiem_tra_tep_csv(tep_rong)
+    except ValueError as loi:
+        print(f"Loi file rong -> {loi}" + "\n")
+    tep_rong.unlink()
+
+    # Loi 4: Thieu cot bat buoc
+    tep_thieu_cot = Path("data/tam_thieu_cot.csv")
+    tep_thieu_cot.write_text("order_id,customer_id\n1,2\n", encoding = "utf-8")
+    try:
+        NguonOrder(tep_thieu_cot).nap()
+    except ValueError as loi:
+        print(f"Loi thieu cot bat buoc -> {loi}")
+    tep_thieu_cot.unlink()
