@@ -2,33 +2,53 @@ import matplotlib.pyplot as plt
 import pandas as pd
 from datetime import datetime as dt
 from pathlib import Path
-from cau_hinh import (THU_MUC_RA, BIEU_DO_DON_HANG_TB, BIEU_DO_DOANH_THU_TB, 
-                      BIEU_DO_DON_HANG_TB_NAM, BIEU_DO_DOANH_THU_TB_NAM)
+from cau_hinh import (COT_SAU_KET_HOP, NGAY_THUONG, LOAI_NGAY, TRANG_THAI,
+                      THU_MUC_RA, BIEU_DO_DON_HANG_TB, 
+                      BIEU_DO_DOANH_THU_TB, BIEU_DO_DON_HANG_TB_NAM, 
+                      BIEU_DO_DOANH_THU_TB_NAM)
 
+class LoiVeBieuDo(Exception):
+    """Ngoai le phat sinh trong qua trinh ve bieu do"""
+    pass
 
 class BoBieuDo:
-    """Lop BoBieuDo dung de ve cac bieu do cho bo du lieu"""
+    """Lop BoBieuDo dung de ve cac bieu do cho bo du lieu
+    
+    Thuoc tinh:
+        DataFrame tra ve cua qua trinh ket hop
+    """
     so_lan_goi = 0
 
     def __init__(self, df: pd.DataFrame):
         self.du_lieu = df
         
-    def tong_hop_thang(self):
+    def tong_hop_thang(self) -> pd.DataFrame:
         """Tong hop don hang va doanh thu trung binh cua ngay le 
-        va ngay thuong theo thang"""
+        va ngay thuong theo thang
+        
+        Tham so:
+            Khong co
+        
+        Tra ve:
+            DataFrame chua so don hang, doanh thu va trung binh cua ngay le, 
+            ngay thuong theo tung thang
+
+        Ngoai le:
+            Khong co
+        """
         df = self.du_lieu
-        df["ngay_dat_hang"] = pd.to_datetime(df["ngay_dat_hang"]) 
+        df[COT_SAU_KET_HOP[2]] = pd.to_datetime(df[COT_SAU_KET_HOP[2]]) 
         bang = {"thang": range(1,13)}
         for i in range(1,13):
-            df_thang = df.loc[df["ngay_dat_hang"].dt.month == i]
-            df_thuong = df_thang.loc[df_thang["ten_ngay_le"] == "Ngay thuong"]
-            df_le = df_thang.loc[df_thang["ten_ngay_le"] != "Ngay thuong"]
-            don_hang_le = df_le["ma_don_hang"].nunique()
-            don_hang_thuong = df_thuong["ma_don_hang"].nunique()
-            doanh_thu_le = df_le.loc[df_le["trang_thai"] == "delivered"]["tong_tien"].sum()
-            doanh_thu_thuong = df_thuong.loc[df_thuong["trang_thai"] == "delivered"]["tong_tien"].sum()
-            le_theo_thang = df_le["ngay_dat_hang"].nunique()
-            thuong_theo_thang = df_thuong["ngay_dat_hang"].nunique()
+            df_thang = df.loc[df[COT_SAU_KET_HOP[2]].dt.month == i]
+            df_thuong = df_thang.loc[df_thang[COT_SAU_KET_HOP[4]] == NGAY_THUONG]
+            df_le = df_thang.loc[df_thang[COT_SAU_KET_HOP[4]] != NGAY_THUONG]
+            don_hang_le = df_le[COT_SAU_KET_HOP[0]].nunique()
+            don_hang_thuong = df_thuong[COT_SAU_KET_HOP[0]].nunique()
+            doanh_thu_le = df_le.loc[df_le[COT_SAU_KET_HOP[1]] == TRANG_THAI][COT_SAU_KET_HOP[3]].sum()
+            doanh_thu_thuong = df_thuong.loc[df_thuong[COT_SAU_KET_HOP[1]] == TRANG_THAI][COT_SAU_KET_HOP[3]].sum()
+            le_theo_thang = df_le[COT_SAU_KET_HOP[2]].nunique()
+            thuong_theo_thang = df_thuong[COT_SAU_KET_HOP[2]].nunique()
             if le_theo_thang == 0:
                 tb_don_le, tb_doanh_thu_le = 0, 0
             else: 
@@ -46,19 +66,71 @@ class BoBieuDo:
 
     def tong_hop_nam(self):
         """Tong hop don hang va doanh thu trung binh cua ngay le 
-        va ngay thuong theo nam"""
+        va ngay thuong theo nam
+        
+        Tham so:
+            Khong co
+
+        Tra ve:
+            DataFrame chua trung binh so don hang, doanh thu cua ngay le, 
+            ngay thuong theo nam phan tich
+
+        Ngoai le:
+            Khong co
+        """
         df = self.du_lieu
         bang = self.tong_hop_thang()
-        ket_qua = {"loai_ngay": ["Ngày thường", "Ngày lễ"]}
-        ngay_le_nam = df.loc[df["ten_ngay_le"] != "Ngay thuong"]["ngay_dat_hang"].nunique()
-        ngay_thuong = df.loc[df["ten_ngay_le"] == "Ngay thuong"]["ngay_dat_hang"].nunique()
+        ket_qua = {"loai_ngay": LOAI_NGAY}
+        ngay_le_nam = df.loc[df[COT_SAU_KET_HOP[4]] != NGAY_THUONG][COT_SAU_KET_HOP[2]].nunique()
+        ngay_thuong = df.loc[df["ten_ngay_le"] == NGAY_THUONG][COT_SAU_KET_HOP[2]].nunique()
         ket_qua["tb_don_hang_nam"] = [sum(bang["don_hang_thuong"]) // ngay_thuong, sum(bang["don_hang_le"]) // ngay_le_nam]
         ket_qua["tb_doanh_thu_nam"] = [sum(bang["doanh_thu_thuong"]) / ngay_thuong, sum(bang["doanh_thu_le"]) / ngay_le_nam]
         return pd.DataFrame(ket_qua)
 
     @staticmethod
-    def bieu_do_cot(du_lieu_x, du_lieu_y, thu_muc_ra = THU_MUC_RA, **tuy_chon):
-        """Ve bieu do cot cho du lieu x va y voi tuy chon tuong ung"""
+    def xuat_hinh(fig: plt.Figure, thu_muc_ra: str|Path) -> Path:
+        """Xuat hinh anh bieu do vao thu_muc_ra
+        
+        Tham so:
+            fig: Doi tuong bieu do duoc ve
+            thu_muc_ra: Noi luu hinh bieu do sau khi chay lenh
+
+        Tra ve:
+            Duong dan chi toi noi luu hinh anh bieu do
+
+        Ngoai le:
+            Thieu thu muc xuat bieu do
+        """
+        if thu_muc_ra == "" or thu_muc_ra is None:
+            raise LoiVeBieuDo("Thieu thu muc xuat bieu do")
+        p = Path(thu_muc_ra)
+        duong_dan = p/f"bieu_do_{BoBieuDo.so_lan_goi}.png"
+        p.mkdir(parents= True, exist_ok= True)
+        fig.savefig(duong_dan, dpi= 300)
+        plt.close(fig)
+        return Path(duong_dan)
+
+    @staticmethod
+    def bieu_do_cot(du_lieu_x: pd.Series, du_lieu_y: pd.Series, thu_muc_ra: str|Path, **tuy_chon: dict) -> Path:
+        """Ve bieu do cot cho du lieu x va y voi tuy chon tuong ung
+        
+        Tham so:
+            du_lieu_x: Series chua du lieu o truc x
+            du_lieu_y: Series chua du lieu o truc y
+            thu_muc_ra: Noi luu hinh bieu do sau khi chay lenh
+            **tuy_chon: Thong so de ve bieu do, goi tu cau_hinh.yaml
+
+        Tra ve:
+            Duong dan chi toi noi luu hinh anh bieu do
+
+        Ngoai le:
+            Thieu du lieu bat buoc
+            Thieu thu muc xuat bieu do
+        """
+        if du_lieu_x.empty or du_lieu_y.empty:
+            raise LoiVeBieuDo("Thieu du lieu bat buoc")
+        if thu_muc_ra == "" or thu_muc_ra is None:
+            raise LoiVeBieuDo("Thieu thu muc xuat bieu do")
         BoBieuDo.so_lan_goi += 1 #Dem so lan goi cac ham ve bieu do
         fig, ax = plt.subplots()
         width = 0.4
@@ -69,18 +141,30 @@ class BoBieuDo:
         ax.set_xticks(du_lieu_x)
         ax.set_ylabel(tuy_chon["ten_y"])
         ax.ticklabel_format(axis= "y", style = "plain")
-
-        p = Path(thu_muc_ra)
-        duong_dan = p/f"bieu_do_{BoBieuDo.so_lan_goi}.png"
-        p.mkdir(parents= True, exist_ok= True)
-        fig.savefig(duong_dan, dpi= 300)
-        plt.close(fig)
-
-        return Path(duong_dan)
+        return BoBieuDo.xuat_hinh(fig, thu_muc_ra)
 
     @staticmethod
-    def bieu_do_cot_nhom(du_lieu_x, du_lieu_y1, du_lieu_y2, thu_muc_ra = THU_MUC_RA, **tuy_chon):
-        """Ve bieu do cot, moi gia tri x co 2 cot bieu do tuong ung"""
+    def bieu_do_cot_nhom(du_lieu_x: pd.Series, du_lieu_y1: pd.Series, 
+            du_lieu_y2: pd.Series, thu_muc_ra: str|Path, **tuy_chon: dict) -> Path:
+        """Ve bieu do cot, moi gia tri x co 2 cot bieu do tuong ung
+        
+        Tham so:
+            du_lieu_x: Series chua du lieu o truc x
+            du_lieu_y1: Series chua du lieu o truc y, danh cho cot 1
+            thu_muc_ra: Noi luu hinh bieu do sau khi chay lenh
+            **tuy_chon: Thong so de ve bieu do, goi tu cau_hinh.yaml
+        
+        Tra ve:
+            Duong dan chi toi noi luu hinh anh bieu do
+        
+        Ngoai le:
+            Thieu du lieu bat buoc
+            Thieu thu muc xuat bieu do
+        """
+        if du_lieu_x.empty or du_lieu_y1.empty or du_lieu_y2.empty:
+            raise LoiVeBieuDo("Thieu du lieu bat buoc")
+        if thu_muc_ra == "" or thu_muc_ra is None:
+            raise LoiVeBieuDo("Thieu thu muc xuat bieu do")
         BoBieuDo.so_lan_goi += 1
         fig, ax = plt.subplots()
         width = 0.35
@@ -93,25 +177,26 @@ class BoBieuDo:
         ax.set_ylabel(tuy_chon["ten_y"])
         ax.ticklabel_format(axis= "y", style = "plain")
         ax.legend(loc= tuy_chon["vi_tri_chu_thich"])
-
-        p = Path(thu_muc_ra)
-        duong_dan = p/f"bieu_do_{BoBieuDo.so_lan_goi}.png"
-        p.mkdir(parents= True, exist_ok= True, )
-        fig.savefig(duong_dan, dpi= 300)
-        plt.close(fig)
-
-        return Path(duong_dan)
+        return BoBieuDo.xuat_hinh(fig, thu_muc_ra)
 
 def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
     """Ve 4 bieu do theo cac cau hoi phan tich tu du lieu da lam sach va ket hop
 
     Tham so:
-        df: Du lieu sau khi lam sach va ket hop
-        thu_muc_ra: Noi luu hinh bieu do sau khi ve
+        df: DataFrame sau khi lam sach va ket hop
+        thu_muc_ra: Noi luu hinh bieu do sau khi chay lenh
 
     Tra ve:
         List cac duong dan tuong ung voi tung bieu do
+    
+    Ngoai le:
+        Thieu du lieu bat buoc
+        Thieu thu muc xuat bieu do
     """
+    if df.empty:
+        raise LoiVeBieuDo("Thieu du lieu bat buoc")
+    if thu_muc_ra == '' or thu_muc_ra is None:
+        raise LoiVeBieuDo("Thieu thu muc xuat bieu do")
     du_lieu_ve = BoBieuDo(df)
     bang = du_lieu_ve.tong_hop_thang()
     bang_nam = du_lieu_ve.tong_hop_nam()

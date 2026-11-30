@@ -1,37 +1,87 @@
 import pandas as pd
+from cau_hinh import COT_ORDERS, COT_ITEMS, COT_HOLIDAYS, COT_SAU_KET_HOP
 
+class LoiKetHop(Exception):
+    """Ngoai le phat sinh trong qua trinh ket hop cac bang du lieu"""
+    pass
 
 class BoKetHop:
-    """Lop BoKetHop dung de xu ly cac cong viec lien quan den gop bang du lieu"""
+    """Lop BoKetHop dung de xu ly cac cong viec lien quan den gop bang du lieu
+    
+    Thuoc tinh:
+        bang_orders: du lieu orders sau khi duoc lam sach
+        bang_items: du lieu order_items sau khi duoc lam sach
+        bang_holidays: du lieu holidays sau khi duoc lam sach
+    """
     def __init__(self, bang_orders: pd.DataFrame, bang_items: pd.DataFrame, 
                  bang_holidays: pd.DataFrame):
+        """Khoi tao lop BoKetHop"""
         self.bang_orders = bang_orders
         self.bang_items = bang_items
         self.bang_holidays = bang_holidays
+
     @staticmethod
-    def tien_moi_don(df):
-        """Tinh tong tien cho moi don hang ung voi ma_don_hang"""
-        ket_qua = (df.groupby("ma_don_hang", as_index = False)
-               ["gia_tien"].sum().round(2)
-               .rename(columns ={"gia_tien": "tong_tien"}))
+    def tien_moi_don(df: pd.DataFrame) -> pd.DataFrame:
+        """Tinh tong tien cho moi don hang ung voi ma_don_hang
+        
+        Tham so:
+            df: DataFrame items chua cot ma_don_hang va cot gia_tien
+
+        Tra ve:
+            DataFrame: bang co chua cot tong_tien la tong gia tri cua 
+            san pham ung voi ma_don_hang
+
+        Ngoai le:
+            LoiKetHop: DataFrame dau vao la rong
+        """
+        if df.empty:
+            raise LoiKetHop("DataFrame dau vao la rong")
+        ket_qua = (df.groupby(COT_ITEMS[0], as_index = False)
+               [COT_ITEMS[5]].sum().round(2)
+               .rename(columns ={COT_ITEMS[5]: COT_SAU_KET_HOP[3]}))
         return ket_qua
+    
     @staticmethod
-    def giu_lai_cot(df, *cac_cot):
-        """Tra ve DataFrame chua cac cot nam trong list cac_cot"""
+    def giu_lai_cot(df: pd.DataFrame, *cac_cot: tuple) -> pd.DataFrame:
+        """Tra ve DataFrame chua cac cot trong cac_cot
+        
+        Tham so:
+            df: DataFrame can bo bot cot khong can thiet
+            cac_cot: cac cot du lieu muon giu lai
+
+        Tra ve:
+            DataFrame voi cac cot duoc giu lai
+
+        Ngoai le:
+            LoiKetHop: Thieu DataFrame hoac thieu cot can giu lai
+        """
+        if df.empty or cac_cot == ():
+            raise LoiKetHop("Thieu DataFrame hoac thieu cot can giu lai")
         return df[list(cac_cot)]
-    def gop_bang(self):
-        """Gop ba bang du lieu, tra ve DataFrame voi cac cot can cho viec phan tich"""
+    
+    def gop_bang(self) -> pd.DataFrame:
+        """Gop ba bang du lieu, tra ve DataFrame voi cac cot can cho 
+        viec phan tich
+        
+        Tham so:
+            Khong co
+        
+        Tra ve:
+            DataFrame sau khi gop cac bang du lieu cua doi tuong
+
+        Ngoai le:
+            Khong co
+        """
         bang_tien_don = BoKetHop.tien_moi_don(self.bang_items)
-        trung_gian = (pd.merge(bang_orders, bang_tien_don, 
-                               on = 'ma_don_hang', how = 'left'))
-        ket_qua = (pd.merge(trung_gian,bang_holidays, 
-                    left_on = 'ngay_dat_hang', right_on = 'ngay', how = 'left')
-                .drop(columns=["ngay"])
-                .fillna({"tong_tien": 0, "ten_ngay_le": 'Ngay thuong'})  #Ngay khong phai ngay le thi dien "Ngay thuong", don hang nao khong co trong bang_items thi tong_tien = 0
-                .sort_values(by=["ngay_dat_hang"], ascending= True)
+        trung_gian = (pd.merge(self.bang_orders, bang_tien_don, 
+                               on = COT_ORDERS[0], how = 'left'))
+        ket_qua = (pd.merge(trung_gian, self.bang_holidays, 
+                    left_on = COT_ORDERS[3], right_on = COT_HOLIDAYS[0], how = 'left')
+                .drop(columns=[COT_HOLIDAYS[0]])
+                .fillna({COT_SAU_KET_HOP[3]: 0, COT_SAU_KET_HOP[4]: 'Ngay thuong'})  #Ngay khong phai ngay le thi dien "Ngay thuong", don hang nao khong co trong bang_items thi tong_tien = 0
+                .sort_values(by=[COT_SAU_KET_HOP[2]], ascending= True)
                 .reset_index(drop=True))
-        return BoKetHop.giu_lai_cot(ket_qua, "ma_don_hang", "trang_thai", 
-                               "ngay_dat_hang", "tong_tien", "ten_ngay_le")
+        return BoKetHop.giu_lai_cot(ket_qua, *COT_SAU_KET_HOP)
 
 def gop_ba_bang(bang_orders: pd.DataFrame, bang_items: pd.DataFrame, 
                  bang_holidays: pd.DataFrame) -> pd.DataFrame:
@@ -43,8 +93,14 @@ def gop_ba_bang(bang_orders: pd.DataFrame, bang_items: pd.DataFrame,
         bang_holidays: du lieu holidays da lam sach
 
     Tra ve: 
-        Bang moi, moi dong gom ma_don_hang, trang_thai, ngay_dat_hang, tong_tien, ten_ngay_le
+        DataFrame voi moi dong gom ma_don_hang, trang_thai, ngay_dat_hang, 
+        tong_tien, ten_ngay_le
+
+    Ngoai le:
+        LoiKetHop: Thieu DataFrame dau vao bat buoc
     """
+    if bang_orders.empty or bang_items.empty or bang_holidays.empty:
+        raise LoiKetHop("Thieu DataFrame dau vao bat buoc")
     doi_tuong = BoKetHop(bang_orders, bang_items, bang_holidays)
     return doi_tuong.gop_bang()
 
