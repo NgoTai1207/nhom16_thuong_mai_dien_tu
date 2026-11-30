@@ -192,9 +192,12 @@ if __name__ == "__main__":
     print(f"{repr(nguon_holidays)}")
     print(f"Cot holidays: {list(nguon_holidays.dataframe.columns)}" + "\n")
     
-    # Kiem thu ham dieu phoi nap_du_lieu()
-    df_test = nap_du_lieu(ds_duong_dan["data_holidays"])
-    print(f"Ham nap_du_lieu() tra ve DataFrame gom {len(df_test)} dong.")
+    # Kiem thu ham dieu phoi nap_du_lieu() tren ca 3 bang
+    for khoa in ["data_orders", "data_items", "data_holidays"]:            # Duyet qua 3 duong dan trong cau_hinh.yaml
+        df_nap = nap_du_lieu(ds_duong_dan[khoa])                            # Nap du lieu thong qua ham dieu phoi
+        print(f"Ham nap_du_lieu('{khoa}') gom {len(df_nap)} dong. \n3 dong dau:")
+        print(df_nap.head(3))                                               # In thu 3 dong dau cua tung bang
+        print()
 
     print("\n" + "-" * 60 + "\n")
 
