@@ -37,16 +37,16 @@ class NguonDuLieu(ABC):
 
     @classmethod
     def tao_va_nap(cls, duong_dan: Path | str) -> "NguonDuLieu":
-                """Tao doi tuong tu duong dan va thuc hien nap du lieu.
+        """Tao doi tuong tu duong dan va thuc hien nap du lieu.
     
-                Tham so:
-                    duong_dan: Duong dan toi tep du lieu dau vao.
-                Tra ve: Doi tuong thuoc lop con da nap san du lieu.
-                Ngoai le: Khong co.
-                """
-                doi_tuong = cls(duong_dan)                      # Khoi tao doi tuong tu lop con dang goi ham
-                doi_tuong.nap()                                 # Goi phuong thuc nap() cua doi tuong do
-                return doi_tuong
+        Tham so:
+             duong_dan: Duong dan toi tep du lieu dau vao.
+        Tra ve: Doi tuong thuoc lop con da nap san du lieu.
+        Ngoai le: Khong co.
+        """
+        doi_tuong = cls(duong_dan)                      # Khoi tao doi tuong tu lop con dang goi ham
+        doi_tuong.nap()                                 # Goi phuong thuc nap() cua doi tuong do
+        return doi_tuong
 
     def __repr__(self) -> str:
         """Tra ve chuoi bieu dien thong tin doi tuong nguon du lieu.
