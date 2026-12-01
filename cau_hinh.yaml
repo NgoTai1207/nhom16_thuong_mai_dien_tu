@@ -1,0 +1,70 @@
+duong_dan:
+  data_orders: "data/raw/olist_orders_dataset.csv"
+  data_items: "data/raw/olist_order_items_dataset.csv"
+  data_holidays: "data/external/brazil_holiday_2017.csv"
+
+nam_phan_tich: 2017
+
+cac_cot_orders: 
+  - "ma_don_hang"
+  - "ma_khach_hang"
+  - "trang_thai"
+  - "ngay_dat_hang"
+  - "thoi_gian_duyet_don"
+  - "ngay_van_chuyen_kho"
+  - "ngay_giao_khach"
+  - "ngay_du_kien"
+
+cac_cot_items:
+  - "ma_don_hang"
+  - "ma_san_pham_trong_don"
+  - "ma_san_pham"
+  - "ma_nguoi_ban"
+  - "ngay_giao_cham_nhat"
+  - "gia_tien"
+  - "phi_van_chuyen"
+
+cac_cot_holidays: ["ngay", "ngay_trong_tuan", "ten_ngay_le", "loai_ngay_le"]
+
+cac_cot_sau_ket_hop: ["ma_don_hang", "trang_thai", "ngay_dat_hang", 
+  "tong_tien", "ten_ngay_le"]
+
+ngay_thuong: "Ngay thuong"
+
+loai_ngay: ["Ngày thường", "Ngày lễ"]
+
+trang_thai_doanh_thu: "delivered"
+
+thong_so_bieu_do:
+  don_hang_tb: {
+    tieu_de: "Biểu đồ số lượng đơn hàng trung bình giữa ngày lễ và ngày thường theo từng tháng",
+    ten_x: "Tháng",
+    ten_y: "Số lượng đơn hàng",
+    bieu_do_1: "Ngày lễ",
+    bieu_do_2: "Ngày thường",
+    vi_tri_chu_thich: "upper left"
+  }
+  doanh_thu_tb: {
+    tieu_de: "Biểu đồ doanh thu trung bình giữa ngày lễ và ngày thường theo từng tháng",
+    ten_x: "Tháng", 
+    ten_y: "Doanh thu (BRL)",
+    bieu_do_1: "Ngày lễ", 
+    bieu_do_2: "Ngày thường",
+    vi_tri_chu_thich: "upper left"
+  }
+  don_hang_tb_nam: {
+    tieu_de: "Biểu đồ trung bình số đơn hàng giữa ngày lễ và ngày thường trong năm 2017",
+    ten_x: "Ngày",
+    ten_y: "Số lượng đơn hàng", 
+    bieu_do: "Đơn hàng"
+  }
+  doanh_thu_tb_nam: {
+    tieu_de: "Biểu đồ trung bình doanh thu giữa ngày lễ và ngày thường trong năm 2017",
+    ten_x: "Ngày", 
+    ten_y: "Doanh thu (BRL)", 
+    bieu_do: "Doanh thu"
+  }
+
+thu_muc_ra: "ket_qua/hinh"
+
+thu_muc_ket_qua : "ket_qua"
