@@ -31,13 +31,13 @@ cac_cot_sau_ket_hop: ["ma_don_hang", "trang_thai", "ngay_dat_hang",
 
 ngay_thuong: "Ngay thuong"
 
-loai_ngay: ["Ngày thường", "Ngày lễ"]
+loai_ngay: ["Ngày lễ", "Ngày thường"]
 
 trang_thai_doanh_thu: "delivered"
 
 thong_so_bieu_do:
   don_hang_tb: {
-    tieu_de: "Biểu đồ số lượng đơn hàng trung bình giữa ngày lễ và ngày thường theo từng tháng",
+    tieu_de: "Biểu đồ số lượng đơn hàng trung bình giữa ngày lễ \nvà ngày thường theo từng tháng",
     ten_x: "Tháng",
     ten_y: "Số lượng đơn hàng",
     bieu_do_1: "Ngày lễ",
@@ -45,7 +45,7 @@ thong_so_bieu_do:
     vi_tri_chu_thich: "upper left"
   }
   doanh_thu_tb: {
-    tieu_de: "Biểu đồ doanh thu trung bình giữa ngày lễ và ngày thường theo từng tháng",
+    tieu_de: "Biểu đồ doanh thu trung bình giữa ngày lễ \nvà ngày thường theo từng tháng",
     ten_x: "Tháng", 
     ten_y: "Doanh thu (BRL)",
     bieu_do_1: "Ngày lễ", 
@@ -53,13 +53,13 @@ thong_so_bieu_do:
     vi_tri_chu_thich: "upper left"
   }
   don_hang_tb_nam: {
-    tieu_de: "Biểu đồ trung bình số đơn hàng giữa ngày lễ và ngày thường trong năm 2017",
+    tieu_de: "Biểu đồ trung bình số đơn hàng giữa ngày lễ \nvà ngày thường trong năm 2017",
     ten_x: "Ngày",
     ten_y: "Số lượng đơn hàng", 
     bieu_do: "Đơn hàng"
   }
   doanh_thu_tb_nam: {
-    tieu_de: "Biểu đồ trung bình doanh thu giữa ngày lễ và ngày thường trong năm 2017",
+    tieu_de: "Biểu đồ trung bình doanh thu giữa ngày lễ \nvà ngày thường trong năm 2017",
     ten_x: "Ngày", 
     ten_y: "Doanh thu (BRL)", 
     bieu_do: "Doanh thu"
