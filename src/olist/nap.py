@@ -1,12 +1,10 @@
 from pathlib import Path
 import pandas as pd
-import yaml
 try:
     from lop_co_so import NguonDuLieu
 except ImportError:
     from olist.lop_co_so import NguonDuLieu
 
-TEP_CAU_HINH = Path("cau_hinh.yaml")
 
 COT_ORDERS: dict[str, str] = {                                  # Tu dien dinh nghia ten cot chuan tieng Viet cho bang orders
     "order_id": "ma_don_hang",
@@ -35,24 +33,6 @@ COT_HOLIDAYS: dict[str, str] = {                                # Tu dien dinh n
     "name": "ten_ngay_le",
     "type": "loai_ngay_le",
 }
-
-def doc_cau_hinh(duong_dan: Path | str = TEP_CAU_HINH) -> dict[str, object]:
-    """Doc tep cau hinh YAML va tra ve dict tham so.
-
-    Tham so:
-        duong_dan: Duong dan toi tep cau hinh YAML (mac dinh la TEP_CAU_HINH).
-    Tra ve: Tu dien dict[str, object] chua cac tham so cau hinh.
-    Ngoai le: LoiNapDuLieu neu khong tim thay tep cau hinh.
-    """
-    p = Path(duong_dan)
-    if not p.exists():
-        raise LoiNapDuLieu(f"Khong tim thay tep cau hinh tai '{p}'.")
-    noi_dung = p.read_text(encoding = "utf-8")            # Doc toan bo chu trong tep YAML thanh mot chuoi van ban
-    du_lieu = yaml.safe_load(noi_dung)                  # Chuyen van ban da doc do thanh ngon dict cua python
-
-    if du_lieu is None:
-        return {}
-    return du_lieu
 
 
 def kiem_tra_tep_csv(duong_dan: Path | str) -> None:
@@ -244,30 +224,25 @@ class LoiNapDuLieu(Exception):
         self.thong_bao = thong_bao
 
 def chon_lop_nguon(duong_dan: Path | str) -> type[NguonDuLieu]:
-    """Doi chieu tep cau_hinh.yaml de chon dung lop cho nguon du lieu.
+    """Doi chieu ten tep du lieu de chon dung lop nguon tuong ung.
 
     Tham so:
         duong_dan: Duong dan toi tep du lieu can xac dinh lop xu ly.
     Tra ve: Lop con ke thua NguonDuLieu tuong ung voi ten tep dau vao.
-    Ngoai le: LoiNapDuLieu neu khong tim thay cau hinh hoac khong nhan dien duoc tep.
+    Ngoai le: LoiNapDuLieu neu ten tep khong khop voi bat ky nguon du lieu nao.
     """
-    cau_hinh = doc_cau_hinh()                                                       # Doc cau_hinh.yaml thanh dict
-    ds_duong_dan = cau_hinh.get("duong_dan", {})
-    if not isinstance(ds_duong_dan, dict):
-        raise LoiNapDuLieu("Muc 'duong_dan' trong cau_hinh.yaml khong hop le.")
-    ten_tep = Path(duong_dan).name.lower()                                          # Tach ten cua tep tu duong dan
+    ten_tep = Path(duong_dan).stem.lower()                                  # Lay ten tep khong bao gom phan mo rong
 
-    if ten_tep == Path(ds_duong_dan.get("data_orders", "")).name.lower():           # Doi chieu xem cac ten tep co dung voi khai bao trong cau_hinh.yaml khong
-        return NguonOrder
-    if ten_tep == Path(ds_duong_dan.get("data_items", "")).name.lower():
+    if "order_items" in ten_tep or "items" in ten_tep:                      # Kiem tra order_items truoc de tranh trung tu khoa 'orders'
         return NguonOrderItem
-    if ten_tep == Path(ds_duong_dan.get("data_holidays", "")).name.lower():
+    if "orders" in ten_tep or "order" in ten_tep:
+        return NguonOrder
+    if "holiday" in ten_tep:
         return NguonHoliday
-    raise LoiNapDuLieu(f"Khong nhan dien duoc nguon du lieu cho tep '{ten_tep}'.")
-
+    raise LoiNapDuLieu(f"Khong nhan dien duoc nguon du lieu cho tep '{Path(duong_dan).name}'.")
 
 def nap_du_lieu(duong_dan: Path | str) -> pd.DataFrame:
-    """Chon dung lop theo cau hinh, tao doi tuong va goi nap().
+    """Chon dung lop nguon, tao doi tuong va goi nap().
 
     Tham so:
         duong_dan: Duong dan toi tep du lieu CSV can nap.
@@ -283,8 +258,11 @@ def nap_du_lieu(duong_dan: Path | str) -> pd.DataFrame:
 if __name__ == "__main__":
     print("1. KIEM THU TRUONG HOP BINH THUONG")                         # Kiem tra cac truong hop binh thuong khong loi
 
-    cau_hinh = doc_cau_hinh()
-    ds_duong_dan = cau_hinh.get("duong_dan", {})
+    ds_duong_dan: dict[str, str] = {
+        "data_orders": "data/raw/olist_orders_dataset.csv",
+        "data_items": "data/raw/olist_order_items_dataset.csv",
+        "data_holidays": "data/external/brazil_holiday_2017.csv",
+    }
 
     # Kiem thu @classmethod tao_va_nap() va __repr__() tren 3 lop con
     nguon_orders = NguonOrder.tao_va_nap(ds_duong_dan["data_orders"])           # Khoi tao va nap nhanh bang nguon_orders
