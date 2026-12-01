@@ -101,7 +101,7 @@ def test_thong_ke_lam_sach_bat_bien() -> None:
         "gia_tri_thieu": 8,
         "ban_ghi_trung": 1,
         "kieu_sai": 12,
-        "danh_muc_chuan_hoa": 2,
+        "danh_muc_chuan_hoa": 4,
     }
 
 

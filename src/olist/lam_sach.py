@@ -46,6 +46,7 @@ BAT_BUOC_HOLIDAY = ["ngay"]
 
 # Cac cot danh muc: duoc doi sang chu thuong de chuan hoa
 COT_DANH_MUC = ["trang_thai", "loai_ngay_le"]
+COT_NGAY_CHUAN_HOA = COT_NGAY_ORDERS + ["ngay_giao_cham_nhat", "ngay"]
 
 
 class LoiLamSach(Exception):
@@ -153,7 +154,7 @@ class BoLamSach:
         Ngoai le:
             Khong co.
         """
-        return pd.to_datetime(cot, errors="coerce").dt.normalize()
+        return pd.to_datetime(cot, format="mixed", errors="coerce").dt.normalize()
 
     @staticmethod
     def lam_sach_so(cot: pd.Series) -> pd.Series:
@@ -259,13 +260,14 @@ class BoLamSach:
         kq["gia_tien"] = self.lam_sach_so(kq["gia_tien"])  # 4. cac cot so
         kq["phi_van_chuyen"] = self.lam_sach_so(kq["phi_van_chuyen"]).fillna(0)
         kq["ma_san_pham_trong_don"] = self.lam_sach_so(kq["ma_san_pham_trong_don"])
-        kq = kq.dropna(subset=BAT_BUOC_ITEMS).copy()  # 5. bo dong thieu id hoac gia
-        kq["gia_tien"] = kq["gia_tien"].astype(float)  # 6. dat dung kieu
+        self.kiem_tra_cot(kq, [], BAT_BUOC_ITEMS)  # 5. kiem tra lai sau khi ep kieu
+        kq = kq.dropna(subset=BAT_BUOC_ITEMS).copy()  # 6. bo dong thieu id hoac gia
+        kq["gia_tien"] = kq["gia_tien"].astype(float)  # 7. dat dung kieu
         kq["phi_van_chuyen"] = kq["phi_van_chuyen"].astype(float)
         kq["ma_san_pham_trong_don"] = kq["ma_san_pham_trong_don"].astype(int)
-        kq = kq[kq["gia_tien"] >= 0]  # 7. bo dong co gia am
+        kq = kq[kq["gia_tien"] >= 0]  # 8. bo dong co gia am
         kq = kq[kq["phi_van_chuyen"] >= 0]
-        return kq.drop_duplicates().reset_index(drop=True)  # 8. bo dong trung
+        return kq.drop_duplicates().reset_index(drop=True)  # 9. bo dong trung
 
     # ----- Lam sach bang orders, holiday va ham lam_sach chinh -----
 
@@ -289,9 +291,10 @@ class BoLamSach:
         kq["trang_thai"] = self.lam_sach_chuoi(kq["trang_thai"], viet_thuong=True)
         for cot in COT_NGAY_ORDERS:
             kq[cot] = self.lam_sach_ngay(kq[cot])  # 3. 5 cot ngay
-        kq = kq.dropna(subset=BAT_BUOC_ORDERS)  # 4. bo dong thieu ma don hoac ngay dat
-        kq = kq[kq["ngay_dat_hang"].dt.year == self.nam]  # 5. chi giu nam 2017
-        return kq.drop_duplicates(subset=["ma_don_hang"]).reset_index(drop=True)  # 6. bo trung
+        self.kiem_tra_cot(kq, [], BAT_BUOC_ORDERS)  # 4. kiem tra lai sau khi ep kieu
+        kq = kq.dropna(subset=BAT_BUOC_ORDERS)  # 5. bo dong thieu ma don hoac ngay dat
+        kq = kq[kq["ngay_dat_hang"].dt.year == self.nam]  # 6. chi giu nam 2017
+        return kq.drop_duplicates(subset=["ma_don_hang"]).reset_index(drop=True)  # 7. bo trung
 
     def lam_sach_holiday(self, df: pd.DataFrame) -> pd.DataFrame:
         """Lam sach bang ngay le, chi giu cac ngay thuoc nam chi dinh.
@@ -312,9 +315,10 @@ class BoLamSach:
         kq["ten_ngay_le"] = self.lam_sach_chuoi(kq["ten_ngay_le"])
         kq["loai_ngay_le"] = self.lam_sach_chuoi(kq["loai_ngay_le"], viet_thuong=True)
         kq["ngay"] = self.lam_sach_ngay(self.them_nam(kq["ngay"]))  # 3. them nam, doi sang ngay
-        kq = kq.dropna(subset=BAT_BUOC_HOLIDAY)  # 4. bo dong co ngay sai
-        kq = kq[kq["ngay"].dt.year == self.nam]  # 5. chi giu nam 2017
-        kq = kq.drop_duplicates().sort_values("ngay")  # 6. bo trung, sap xep theo ngay
+        self.kiem_tra_cot(kq, [], BAT_BUOC_HOLIDAY)  # 4. kiem tra lai sau khi ep kieu
+        kq = kq.dropna(subset=BAT_BUOC_HOLIDAY)  # 5. bo dong co ngay sai
+        kq = kq[kq["ngay"].dt.year == self.nam]  # 6. chi giu nam 2017
+        kq = kq.drop_duplicates().sort_values("ngay")  # 7. bo trung, sap xep theo ngay
         return kq.reset_index(drop=True)
 
     def lam_sach(self, df: pd.DataFrame) -> pd.DataFrame:
@@ -360,33 +364,43 @@ class BoLamSach:
     # ----- Thong ke -----
 
     @staticmethod
-    def _la_ngay_hoac_so(cot: pd.Series) -> bool:
+    def la_ngay_hoac_so(cot: pd.Series) -> bool:
         """Kiem tra cot co phai kieu ngay hoac kieu so khong."""
         la_ngay = pd.api.types.is_datetime64_any_dtype(cot)
         la_so = pd.api.types.is_numeric_dtype(cot)
         return la_ngay or la_so
 
-    def _dem_kieu_sai(self, truoc: pd.DataFrame, sau: pd.DataFrame) -> int:
+    def dem_kieu_sai(self, truoc: pd.DataFrame, sau: pd.DataFrame) -> int:
         """Dem o khac thieu o cac cot luc dau chua phai ngay/so, sau lam sach thanh ngay/so."""
         dem = 0
         for cot in sau.columns:
-            luc_dau_dung = self._la_ngay_hoac_so(truoc[cot])
-            bay_gio_dung = self._la_ngay_hoac_so(sau[cot])
+            luc_dau_dung = self.la_ngay_hoac_so(truoc[cot])
+            bay_gio_dung = self.la_ngay_hoac_so(sau[cot])
             if bay_gio_dung and not luc_dau_dung:
                 dem += int(truoc[cot].notna().sum())
         return dem
 
-    def _dem_chuoi_bi_doi(self, truoc: pd.DataFrame) -> int:
-        """Dem o chuoi bi doi do bo khoang trang hai dau hoac viet thuong danh muc."""
+    def dem_chuoi_bi_doi(self, truoc: pd.DataFrame) -> int:
+        """Dem so o danh muc bi doi chu thuong va o ngay duoc chuan hoa ve yyyy-mm-dd."""
         dem = 0
+        # 1. Chi dem cac cot chuoi thong thuong va cot danh muc (bo qua cot ngay)
         for cot in truoc.columns:
-            if self._la_ngay_hoac_so(truoc[cot]):
+            if self.la_ngay_hoac_so(truoc[cot]) or cot in COT_NGAY_CHUAN_HOA:
                 continue
             goc = truoc[cot].astype("string")
             sach = goc.str.strip()
             if cot in COT_DANH_MUC:
                 sach = sach.str.lower()
             dem += int((goc.notna() & (goc != sach)).sum())
+
+        # 2. Dem rieng cac o ngay thuc su bi thay doi dinh dang sang yyyy-mm-dd
+        for cot in COT_NGAY_CHUAN_HOA:
+            if cot in truoc.columns:
+                goc = truoc[cot].astype("string")
+                cot_ngay = self.them_nam(truoc[cot]) if cot == "ngay" else truoc[cot]
+                ngay_sach = self.lam_sach_ngay(cot_ngay)
+                dinh_dang_chuan = ngay_sach.dt.strftime("%Y-%m-%d").astype("string")
+                dem += int((ngay_sach.notna() & (goc != dinh_dang_chuan)).sum())
         return dem
 
     def thong_ke(self, truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
@@ -396,7 +410,8 @@ class BoLamSach:
             gia_tri_thieu: so o thieu cua truoc tru so o thieu con lai o sau (>= 0).
             ban_ghi_trung: so dong trung cua truoc tru so dong trung cua sau.
             kieu_sai: so o khac thieu o cac cot phai doi sang ngay/so.
-            danh_muc_chuan_hoa: so o chuoi da cat khoang trang hoac viet thuong danh muc.
+            danh_muc_chuan_hoa: so o chuoi da cat khoang trang, viet thuong danh muc
+                hoac chuan hoa ngay ve yyyy-mm-dd.
 
         Tham so:
             truoc: bang truoc khi lam sach.
@@ -406,7 +421,7 @@ class BoLamSach:
             Tu dien dung 4 khoa, moi khoa la mot so nguyen.
 
         Ngoai le:
-            BangRongError: khi truoc rong.
+            BangRongError: khi truoc rong hoac sau khong phai DataFrame.
             ThieuCotError: khi khong nhan dang duoc bang.
         """
         self.nhan_dang(truoc)
@@ -417,14 +432,16 @@ class BoLamSach:
         trung_truoc = int(truoc.duplicated(subset=khoa).sum())
         thieu_sau = 0
         trung_sau = 0
+        if not isinstance(sau, pd.DataFrame):
+            raise BangRongError("Bang sau lam sach khong phai DataFrame.")
         if not sau.empty:
             thieu_sau = int(sau.isna().sum().sum())
             trung_sau = int(sau.duplicated(subset=khoa).sum())
         return {
             "gia_tri_thieu": max(0, thieu_truoc - thieu_sau),
             "ban_ghi_trung": max(0, trung_truoc - trung_sau),
-            "kieu_sai": self._dem_kieu_sai(truoc, sau),
-            "danh_muc_chuan_hoa": self._dem_chuoi_bi_doi(truoc),
+            "kieu_sai": self.dem_kieu_sai(truoc, sau),
+            "danh_muc_chuan_hoa": self.dem_chuoi_bi_doi(truoc),
         }
 
 
@@ -463,77 +480,28 @@ def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
 
 
 if __name__ == "__main__":
-    # Bang items mau co san loi: khoang trang, ngay thieu/sai, phi sai, dong trong, thieu gia, trung
-    mau = pd.DataFrame(
+    mau_orders = pd.DataFrame(
         [
-            [" a1", 1, "p1", "s1", "2017-01-05 10:00:00", "10.5", "2"],
-            ["b2", 1, "p2", "s2", None, "20", "abc"],
-            [None, None, None, None, None, None, None],
-            ["d4", 1, "p4", "s4", "2017-03-03", None, "5"],
-            [" a1", 1, "p1", "s1", "2017-01-05 10:00:00", "10.5", "2"],
-            ["e5", 1, "p5", "s5", "khong-phai-ngay", "30", None],
-        ],
-        columns=COT_ITEMS,
-    )
-    goc = mau.copy()
-    ket_qua = lam_sach(mau)
-    assert mau.equals(goc), "lam_sach khong duoc sua df dau vao"
-    assert ket_qua.equals(lam_sach(mau)), "goi hai lan phai ra ket qua bang nhau"
-    assert ket_qua["ma_don_hang"].tolist() == ["a1", "b2", "e5"]
-    assert ket_qua["phi_van_chuyen"].tolist() == [2.0, 0.0, 0.0]
-    assert ket_qua["ngay_giao_cham_nhat"].isna().sum() == 2
-    print("Test items (binh thuong + du lieu xau): dat")
-
-    # Kiem thu bat bien: so tinh tay tren bang mau o tren
-    dung = {"gia_tri_thieu": 8, "ban_ghi_trung": 1, "kieu_sai": 12, "danh_muc_chuan_hoa": 2}
-    assert thong_ke_lam_sach(mau, ket_qua) == dung
-    print("Test thong_ke_lam_sach (so tinh tay):", dung)
-
-    hang = ["c1", " DELIVERED ", "2017-01-05 10:00:00", None, None, None, "2017-02-01"]
-    don = pd.DataFrame(
-        [
-            ["o1"] + hang,
-            ["o2"] + hang[:2] + ["2016-12-30 09:00:00"] + hang[3:],
-            ["o1"] + hang,
-            ["o3"] + hang[:2] + ["2017-06-10 08:00:00"] + hang[3:],
-            ["o4"] + hang[:2] + [None] + hang[3:],
+            ["o1", "c1", " DELIVERED ", "2017-01-05 10:00:00", None, None, None, "2017-03-03"],
+            ["o1", "c1", " DELIVERED ", "2017-01-05 10:00:00", None, None, None, "2017-03-03"],
+            ["o2", "c2", "SHIPPED", "2016-12-20 08:30:00", None, None, None, "2017-01-05"],
         ],
         columns=COT_ORDERS,
     )
-    kq = lam_sach(don)
-    assert kq["ma_don_hang"].tolist() == ["o1", "o3"]
-    assert kq["trang_thai"][0] == "delivered"
-    print("Test orders (loc nam 2017, bo trung, viet thuong trang thai): dat")
+    orders_sach = lam_sach(mau_orders)
+    print("Bang orders sau lam sach:")
+    print(orders_sach)
+    print("Thong ke:", thong_ke_lam_sach(mau_orders, orders_sach))
 
-    le = pd.DataFrame(
+    mau_holiday = pd.DataFrame(
         [
             ["01-Jan", "Sunday", "New Year ", "National Holiday"],
-            [None, None, None, None],
-            ["xx-yy", "Monday", "Loi", "Observance"],
             ["25-Dec", "Monday", "Christmas", "National Holiday"],
         ],
         columns=COT_HOLIDAY,
     )
-    kq = lam_sach(le)
-    assert kq["ten_ngay_le"].tolist() == ["New Year", "Christmas"]
-    assert kq["loai_ngay_le"].tolist() == ["national holiday", "national holiday"]
-    print("Test holiday (them nam, bo ngay sai): dat")
+    holiday_sach = lam_sach(mau_holiday)
+    print("\nBang holiday sau lam sach:")
+    print(holiday_sach)
+    print("Thong ke:", thong_ke_lam_sach(mau_holiday, holiday_sach))
 
-    # Cac ca loi: moi ca phai bao dung loai ngoai le
-    thieu_cot = mau.drop(columns=["phi_van_chuyen"])
-    toan_thieu = mau.copy()
-    toan_thieu["gia_tien"] = None
-    cac_ca_loi = [
-        ("bang rong", mau.iloc[0:0], BangRongError),
-        ("khong phai DataFrame", [1, 2], BangRongError),
-        ("thieu cot phi_van_chuyen", thieu_cot, ThieuCotError),
-        ("khong nhan dang duoc bang", pd.DataFrame({"x": [1]}), ThieuCotError),
-        ("cot gia_tien toan thieu", toan_thieu, DuLieuKhongHopLeError),
-    ]
-    for ten, df, loai_loi in cac_ca_loi:
-        try:
-            lam_sach(df)
-        except loai_loi:
-            print("Test loi (" + ten + "): dung loai ngoai le")
-        else:
-            raise AssertionError("Phai bao loi: " + ten)
