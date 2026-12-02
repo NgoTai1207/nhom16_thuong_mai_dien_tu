@@ -40,7 +40,7 @@ class NguonDuLieu(ABC):
         """Tao doi tuong tu duong dan va thuc hien nap du lieu.
     
         Tham so:
-             duong_dan: Duong dan toi tep du lieu dau vao.
+            duong_dan: Duong dan toi tep du lieu dau vao.
         Tra ve: Doi tuong thuoc lop con da nap san du lieu.
         Ngoai le: Khong co.
         """
@@ -70,6 +70,6 @@ if __name__ == "__main__":
     try:
         NguonDuLieu("data/raw/olist_orders_dataset.csv")            # Thu khoi tao truc tiep lop truu tuong
     except TypeError as loi:
-        print(f"Khong cho phep tao doi tuong truc tiep tu lop truu tuong.")
+        print("Khong cho phep tao doi tuong truc tiep tu lop truu tuong.")
         print(f"Chi tiet loi Python la: {loi}")
         
