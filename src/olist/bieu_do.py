@@ -1,6 +1,5 @@
 import matplotlib.pyplot as plt
 import pandas as pd
-from datetime import datetime as dt
 from pathlib import Path
 from cau_hinh import (COT_SAU_KET_HOP, NGAY_THUONG, LOAI_NGAY, TRANG_THAI,
                       THU_MUC_RA, BIEU_DO_DON_HANG_TB, 
@@ -22,71 +21,6 @@ class BoBieuDo:
 
     def __init__(self, df: pd.DataFrame):
         self.du_lieu = phan_tich.BoPhanTich(df)
-        
-    def tong_hop_thang(self) -> pd.DataFrame:
-        """Tong hop don hang va doanh thu trung binh cua ngay le 
-        va ngay thuong theo thang
-        
-        Tham so:
-            Khong co
-        
-        Tra ve:
-            DataFrame chua so don hang, doanh thu va trung binh cua ngay le, 
-            ngay thuong theo tung thang
-
-        Ngoai le:
-            Khong co
-        """
-        df = self.du_lieu
-        df[COT_SAU_KET_HOP[2]] = pd.to_datetime(df[COT_SAU_KET_HOP[2]]) 
-        bang = {"thang": range(1,13)}
-        for i in range(1,13):
-            df_thang = df.loc[df[COT_SAU_KET_HOP[2]].dt.month == i]
-            df_thuong = df_thang.loc[df_thang[COT_SAU_KET_HOP[4]] == NGAY_THUONG]
-            df_le = df_thang.loc[df_thang[COT_SAU_KET_HOP[4]] != NGAY_THUONG]
-            don_hang_le = df_le[COT_SAU_KET_HOP[0]].nunique()
-            don_hang_thuong = df_thuong[COT_SAU_KET_HOP[0]].nunique()
-            doanh_thu_le = df_le.loc[df_le[COT_SAU_KET_HOP[1]] == TRANG_THAI][COT_SAU_KET_HOP[3]].sum()
-            doanh_thu_thuong = df_thuong.loc[df_thuong[COT_SAU_KET_HOP[1]] == TRANG_THAI][COT_SAU_KET_HOP[3]].sum()
-            le_theo_thang = df_le[COT_SAU_KET_HOP[2]].nunique()
-            thuong_theo_thang = df_thuong[COT_SAU_KET_HOP[2]].nunique()
-            if le_theo_thang == 0:
-                tb_don_le, tb_doanh_thu_le = 0, 0
-            else: 
-                tb_don_le, tb_doanh_thu_le = don_hang_le / le_theo_thang, doanh_thu_le / le_theo_thang
-            tb_don_thuong, tb_doanh_thu_thuong = don_hang_thuong / thuong_theo_thang, doanh_thu_thuong / thuong_theo_thang
-            bang.setdefault("don_hang_le", []).append(don_hang_le)
-            bang.setdefault("don_hang_thuong", []).append(don_hang_thuong)
-            bang.setdefault("doanh_thu_le", []).append(doanh_thu_le)
-            bang.setdefault("doanh_thu_thuong", []).append(doanh_thu_thuong)
-            bang.setdefault("tb_don_le", []).append(tb_don_le)
-            bang.setdefault("tb_don_thuong", []).append(tb_don_thuong)
-            bang.setdefault("tb_doanh_thu_le", []).append(tb_doanh_thu_le)
-            bang.setdefault("tb_doanh_thu_thuong", []).append(tb_doanh_thu_thuong)
-        return pd.DataFrame(bang)
-
-    def tong_hop_nam(self):
-        """Tong hop don hang va doanh thu trung binh cua ngay le 
-        va ngay thuong theo nam
-        
-        Tham so:
-            Khong co
-
-        Tra ve:
-            DataFrame chua trung binh so don hang, doanh thu cua ngay le, 
-            ngay thuong theo nam phan tich
-
-        Ngoai le:
-            Khong co
-        """
-        df = self.du_lieu
-        bang = self.tong_hop_thang()
-        ket_qua = {"loai_ngay": LOAI_NGAY}
-        ngay_le_nam = df.loc[df[COT_SAU_KET_HOP[4]] != NGAY_THUONG][COT_SAU_KET_HOP[2]].nunique()
-        ngay_thuong = df.loc[df["ten_ngay_le"] == NGAY_THUONG][COT_SAU_KET_HOP[2]].nunique()
-        ket_qua["tb_don_hang_nam"] = [sum(bang["don_hang_thuong"]) // ngay_thuong, sum(bang["don_hang_le"]) // ngay_le_nam]
-        ket_qua["tb_doanh_thu_nam"] = [sum(bang["doanh_thu_thuong"]) / ngay_thuong, sum(bang["doanh_thu_le"]) / ngay_le_nam]
-        return pd.DataFrame(ket_qua)
 
     @staticmethod
     def xuat_hinh(fig: plt.Figure, thu_muc_ra: str|Path) -> Path:
