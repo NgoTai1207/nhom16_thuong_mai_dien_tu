@@ -51,12 +51,11 @@ def kiem_tra_tep_csv(duong_dan: Path | str) -> None:
     if p.stat().st_size == 0:                                               # Kiem tra tep 0 byte hay la tep rong
         raise LoiNapDuLieu(f"Tep '{p.name}' rong.")
 
-def doc_csv_tho(duong_dan: Path | str, bo_dong_trong: bool = False) -> pd.DataFrame:
+def doc_csv_tho(duong_dan: Path | str) -> pd.DataFrame:
     """Doc du lieu CSV tho, kiem tra loi dinh dang va bang rong.
 
     Tham so:
         duong_dan: Duong dan toi tep CSV can doc.
-        bo_dong_trong: Co loai bo cac dong trong hoan toan hay khong (mac dinh False).
     Tra ve: Bang du lieu pd.DataFrame doc duoc tu tep CSV.
     Ngoai le: LoiNapDuLieu neu tep khong hop le, loi cu phap CSV hoac bang rong.
     """
@@ -67,22 +66,9 @@ def doc_csv_tho(duong_dan: Path | str, bo_dong_trong: bool = False) -> pd.DataFr
     except Exception as loi:
         raise LoiNapDuLieu(f"Loi dinh dang khi doc tep '{p.name}': {loi}")
 
-    if bo_dong_trong:                                                       # Xoa dong trong neu can
-        df = xoa_dong_trong(df)
     if df.empty:                                                            # Kiem tra DataFrame rong
         raise LoiNapDuLieu(f"Du lieu trong tep '{p.name}' bi rong.")
     return df
-
-
-def xoa_dong_trong(df: pd.DataFrame) -> pd.DataFrame:
-    """Tra ve ban sao DataFrame da loai bo cac dong trong hoan toan.
-
-    Tham so:
-        df: Bang du lieu pd.DataFrame dau vao can loai bo dong trong.
-    Tra ve: Ban sao pd.DataFrame da xoa cac dong khuyet toan bo gia tri.
-    Ngoai le: Khong co.
-    """
-    return df.dropna(how = "all").copy()
 
 
 def xu_ly_ten_cot(df: pd.DataFrame, cot_bat_buoc: dict[str, str]) -> pd.DataFrame:
@@ -181,7 +167,7 @@ class NguonHoliday(NguonDuLieu):
     Thuoc tinh:
         ten_bang: Ten bang du lieu duoc gan co dinh la 'holidays'.
         duong_dan: Duong dan toi tep CSV ngay le.
-        dataframe: Bang du lieu pd.DataFrame sau khi bo dong trong va doi ten cot.
+        dataframe: Bang du lieu pd.DataFrame sau khi nap va doi ten cot.
     """
 
     def __init__(self, duong_dan: Path | str) -> None:
@@ -195,13 +181,13 @@ class NguonHoliday(NguonDuLieu):
         super().__init__(duong_dan, ten_bang = "holidays")                  # Goi khoi tao lop cha voi ten bang holidays
 
     def nap(self) -> pd.DataFrame:
-        """Nap du lieu bang holidays, bo dong trong va doi ten cot.
+        """Nap du lieu bang holidays va doi ten cot sang tieng Viet.
 
         Tham so: Khong co.
-        Tra ve: Bang pd.DataFrame cua holidays da bo dong trong va chuan hoa cot.
+        Tra ve: Bang pd.DataFrame cua holidays da chuan hoa ten cot.
         Ngoai le: LoiNapDuLieu neu tep khong hop le hoac thieu cot bat buoc.
         """
-        df_tho = doc_csv_tho(self.duong_dan, bo_dong_trong = True)            # Doc CSV tho va xoa cac dong trong
+        df_tho = doc_csv_tho(self.duong_dan)                                # Doc CSV tho
         self.dataframe = xu_ly_ten_cot(df_tho, COT_HOLIDAYS)                # Kiem tra va doi ten cot sang tieng Viet
         return self.dataframe
 
@@ -278,7 +264,7 @@ if __name__ == "__main__":
     print(f"Cot holidays: {list(nguon_holidays.dataframe.columns)}" + "\n")
     
     # Kiem thu ham dieu phoi nap_du_lieu() tren ca 3 bang
-    for khoa in ["data_orders", "data_items", "data_holidays"]:            # Duyet qua 3 duong dan trong cau_hinh.yaml
+    for khoa in ["data_orders", "data_items", "data_holidays"]:            # Duyet qua 3 duong dan du lieu mau
         df_nap = nap_du_lieu(ds_duong_dan[khoa])                            # Nap du lieu thong qua ham dieu phoi
         print(f"Ham nap_du_lieu('{khoa}') gom {len(df_nap)} dong. \n3 dong dau:")
         print(df_nap.head(3))                                               # In thu 3 dong dau cua tung bang
