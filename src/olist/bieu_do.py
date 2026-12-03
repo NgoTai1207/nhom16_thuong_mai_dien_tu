@@ -173,6 +173,24 @@ class BoBieuDo:
                                        thu_muc_ra, **BIEU_DO_DOANH_THU_TB_NAM)
         return [duong_dan_1, duong_dan_2]
 
+    def ve_bieu_do_phan_tich(self, thu_muc_ra: str | Path)-> list[Path]:
+        """Ve 4 bieu do cho cac cau hoi phan tich du lieu
+        
+        Tham so:
+            thu_muc_ra: Noi luu hinh bieu do sau khi chay lenh
+        
+        Tra ve:
+            List cac duong dan tuong ung voi tung bieu do
+            
+        Ngoai le:
+            Khong co
+        """
+        duong_dan_1 = self.ve_bieu_do_cau_2(thu_muc_ra)
+        duong_dan_2 = self.ve_bieu_do_cau_3(thu_muc_ra)
+        duong_dan_3, duong_dan_4 = self.ve_bieu_do_cau_4(thu_muc_ra)
+        return [duong_dan_1, duong_dan_2, duong_dan_3, duong_dan_4]
+
+
 def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
     """Ve 4 bieu do theo cac cau hoi phan tich tu du lieu da lam sach va ket hop
 
@@ -192,10 +210,8 @@ def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
     if thu_muc_ra == '' or thu_muc_ra is None:
         raise LoiVeBieuDo("Thieu thu muc xuat bieu do")
     du_lieu_ve = BoBieuDo(df)
-    duong_dan_1 = du_lieu_ve.ve_bieu_do_cau_2(thu_muc_ra)
-    duong_dan_2 = du_lieu_ve.ve_bieu_do_cau_3(thu_muc_ra)
-    duong_dan_3, duong_dan_4 = du_lieu_ve.ve_bieu_do_cau_4(thu_muc_ra)
-    return [duong_dan_1, duong_dan_2, duong_dan_3, duong_dan_4]
+    duong_dan = du_lieu_ve.ve_bieu_do_phan_tich(thu_muc_ra)
+    return duong_dan
 
 if __name__ == "__main__":
     du_lieu = pd.read_csv("data/processed/data_clean.csv")

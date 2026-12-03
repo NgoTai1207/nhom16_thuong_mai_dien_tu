@@ -1,7 +1,8 @@
 """Lam sach du lieu 3 bang (orders, order_items, holiday) bang lop BoLamSach."""
 
 import pandas as pd
-from cau_hinh import COT_ORDERS, COT_ITEMS, COT_HOLIDAYS, NAM_PHAN_TICH
+from nap import nap_du_lieu
+from cau_hinh import DUONG_DAN_ORDERS, DUONG_DAN_ITEMS, DUONG_DAN_HOLIDAYS, COT_ORDERS, COT_ITEMS, COT_HOLIDAYS, NAM_PHAN_TICH
 
 COT_NGAY_ORDERS = [
     COT_ORDERS[3],
@@ -484,4 +485,12 @@ if __name__ == "__main__":
     print("\nBang holiday sau lam sach:")
     print(holiday_sach)
     print("Thong ke:", thong_ke_lam_sach(mau_holiday, holiday_sach))
+
+    du_lieu_orders = nap_du_lieu(DUONG_DAN_ORDERS)
+    lam_sach(du_lieu_orders).to_csv("data/interim/orders_clean.csv", index = False)
+    du_lieu_items = nap_du_lieu(DUONG_DAN_ITEMS)
+    lam_sach(du_lieu_items).to_csv("data/interim/order_items_clean.csv", index = False)
+    du_lieu_holidays = nap_du_lieu(DUONG_DAN_HOLIDAYS)
+    lam_sach(du_lieu_holidays).to_csv("data/interim/holidays_clean.csv",index = False)
+
 

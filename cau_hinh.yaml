@@ -3,6 +3,17 @@ duong_dan:
   data_items: "data/raw/olist_order_items_dataset.csv"
   data_holidays: "data/external/brazil_holiday_2017.csv"
 
+interim: 
+  raw_orders: "data/interim/raw_orders.parquet"
+  raw_items: "data/interim/raw_items.parquet"
+  raw_holidays: "data/interim/raw_holidays.parquet"
+  clean_orders: "data/interim/clean_orders.parquet"
+  clean_items: "data/interim/clean_items.parquet"
+  clean_holidays: "data/interim/clean_holidays.parquet"
+  merged_data: "data/interim/clean_data.parquet"
+
+processed: "data/processed/data.csv"
+
 nam_phan_tich: 2017
 
 cac_cot_orders: 
