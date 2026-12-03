@@ -1,40 +1,10 @@
 from pathlib import Path
 import pandas as pd
+import cau_hinh
 try:
     from lop_co_so import NguonDuLieu
 except ImportError:
     from olist.lop_co_so import NguonDuLieu
-from cau_hinh import (DUONG_DAN_ORDERS, DUONG_DAN_ITEMS, DUONG_DAN_HOLIDAYS,
-                      COT_ORDERS, COT_ITEMS, COT_HOLIDAYS)
-
-
-COT_ORDERS_ANH_VIET = {                                  # Tu dien dinh nghia ten cot chuan tieng Viet cho bang orders
-    "order_id": COT_ORDERS[0],
-    "customer_id": COT_ORDERS[1],
-    "order_status": COT_ORDERS[2],
-    "order_purchase_timestamp": COT_ORDERS[3],
-    "order_approved_at": COT_ORDERS[4],
-    "order_delivered_carrier_date": COT_ORDERS[5],
-    "order_delivered_customer_date": COT_ORDERS[6],
-    "order_estimated_delivery_date": COT_ORDERS[7],
-}
-
-COT_ITEMS_ANH_VIET = {                             # Tu dien dinh nghia ten cot chuan tieng Viet cho bang orders_items
-    "order_id": COT_ITEMS[0],
-    "order_item_id": COT_ITEMS[1],
-    "product_id": COT_ITEMS[2],
-    "seller_id": COT_ITEMS[3],
-    "shipping_limit_date": COT_ITEMS[4],
-    "price": COT_ITEMS[5],
-    "freight_value": COT_ITEMS[6],
-}
-
-COT_HOLIDAYS_ANH_VIET = {                                # Tu dien dinh nghia ten cot chuan tieng Viet cho bang holidays
-    "date": COT_HOLIDAYS[0],
-    "unnamed: 1_level_1": COT_HOLIDAYS[1],
-    "name": COT_HOLIDAYS[2],
-    "type": COT_HOLIDAYS[3],
-}
 
 class LoiNapDuLieu(Exception):
     """Ngoai le tu dinh nghia cho cac loi trong qua trinh nap du lieu."""
@@ -119,7 +89,37 @@ class NguonOrder(NguonDuLieu):
         ten_bang: Ten bang du lieu duoc gan co dinh la 'orders'.
         duong_dan: Duong dan toi tep CSV don hang.
         dataframe: Bang du lieu pd.DataFrame sau khi nap va chuan hoa cot.
+        cau_hinh: Cau hinh cua do an
     """
+    cau_hinh = None
+    COT_ORDERS = None
+    COT_ORDERS_ANH_VIET = None # Tu dien dinh nghia ten cot chuan tieng Viet cho bang orders
+
+    @classmethod
+    def cai_dat_cau_hinh(cls, cau_hinh: dict) -> None:
+        """Cap nhat cau hinh chung cua lop NguonOrder
+        
+        Tham so:
+            cau_hinh: Cau hinh cua do an
+
+        Tra ve:
+            Khong co
+
+        Ngoai le:
+            Khong co
+        """
+        cls.cau_hinh = cau_hinh
+        cls.COT_ORDERS = cau_hinh["cac_cot_orders"]
+        cls.COT_ORDERS_ANH_VIET = {
+            "order_id": cls.COT_ORDERS[0],
+            "customer_id": cls.COT_ORDERS[1],
+            "order_status": cls.COT_ORDERS[2],
+            "order_purchase_timestamp": cls.COT_ORDERS[3],
+            "order_approved_at": cls.COT_ORDERS[4],
+            "order_delivered_carrier_date": cls.COT_ORDERS[5],
+            "order_delivered_customer_date": cls.COT_ORDERS[6],
+            "order_estimated_delivery_date": cls.COT_ORDERS[7],
+        }
 
     def __init__(self, duong_dan: Path | str) -> None:
         """Khoi tao doi tuong nguon du lieu cho bang orders.
@@ -148,7 +148,7 @@ class NguonOrder(NguonDuLieu):
             LoiNapDuLieu neu tep khong hop le hoac thieu cot bat buoc.
         """
         df_tho = doc_csv_tho(self.duong_dan)                                # Doc tep CSV tho
-        self.dataframe = xu_ly_ten_cot(df_tho, COT_ORDERS_ANH_VIET)                  # Kiem tra va doi ten cot
+        self.dataframe = xu_ly_ten_cot(df_tho, NguonOrder.COT_ORDERS_ANH_VIET)                  # Kiem tra va doi ten cot
         return self.dataframe
 
 
@@ -160,13 +160,16 @@ class NguonOrderItem(NguonDuLieu):
         duong_dan: Duong dan toi tep CSV chi tiet don hang.
         dataframe: Bang du lieu pd.DataFrame sau khi nap va chuan hoa cot.
     """
+    cau_hinh = None
+    COT_ITEMS = None
+    COT_ITEMS_ANH_VIET = None # Tu dien dinh nghia ten cot chuan tieng Viet cho bang orders_items
 
     def __init__(self, duong_dan: Path | str) -> None:
         """Khoi tao doi tuong nguon du lieu cho bang order_items.
 
         Tham so:
             duong_dan: Duong dan toi tep olist_order_items_dataset.csv.
-        
+
         Tra ve:
             Khong co.
         
@@ -174,6 +177,31 @@ class NguonOrderItem(NguonDuLieu):
             Khong co.
         """
         super().__init__(duong_dan, ten_bang = "order_items")
+    
+    @classmethod
+    def cai_dat_cau_hinh(cls, cau_hinh: dict) -> None:
+        """Cap nhat cau hinh chung cua lop NguonOrderItem
+        
+        Tham so:
+            cau_hinh: Cau hinh cua do an
+
+        Tra ve:
+            Khong co
+
+        Ngoai le:
+            Khong co
+        """
+        cls.cau_hinh = cau_hinh
+        cls.COT_ITEMS = cau_hinh["cac_cot_items"]
+        cls.COT_ITEMS_ANH_VIET = {                             
+            "order_id": cls.COT_ITEMS[0],
+            "order_item_id": cls.COT_ITEMS[1],
+            "product_id": cls.COT_ITEMS[2],
+            "seller_id": cls.COT_ITEMS[3],
+            "shipping_limit_date": cls.COT_ITEMS[4],
+            "price": cls.COT_ITEMS[5],
+            "freight_value": cls.COT_ITEMS[6],
+        }
 
     def nap(self) -> pd.DataFrame:
         """Nap du lieu bang order_items va doi ten cot sang tieng Viet.
@@ -183,7 +211,7 @@ class NguonOrderItem(NguonDuLieu):
         Ngoai le: LoiNapDuLieu neu tep khong hop le hoac thieu cot bat buoc.
         """
         df_tho = doc_csv_tho(self.duong_dan)                                # Doc tep CSV tho
-        self.dataframe = xu_ly_ten_cot(df_tho, COT_ITEMS_ANH_VIET)             # Kiem tra va doi ten cot
+        self.dataframe = xu_ly_ten_cot(df_tho, NguonOrderItem.COT_ITEMS_ANH_VIET)             # Kiem tra va doi ten cot
         return self.dataframe
 
 
@@ -195,6 +223,9 @@ class NguonHoliday(NguonDuLieu):
         duong_dan: Duong dan toi tep CSV ngay le.
         dataframe: Bang du lieu pd.DataFrame sau khi nap va doi ten cot.
     """
+    cau_hinh = None
+    COT_HOLIDAYS = None
+    COT_HOLIDAYS_ANH_VIET = None # Tu dien dinh nghia ten cot chuan tieng Viet cho bang holidays
 
     def __init__(self, duong_dan: Path | str) -> None:
         """Khoi tao doi tuong nguon du lieu cho bang holidays.
@@ -208,7 +239,29 @@ class NguonHoliday(NguonDuLieu):
         Ngoai le:
             Khong co.
         """
-        super().__init__(duong_dan, ten_bang = "holidays")                  # Goi khoi tao lop cha voi ten bang holidays
+        super().__init__(duong_dan, ten_bang = "holidays")
+
+    @classmethod
+    def cai_dat_cau_hinh(cls, cau_hinh: dict) -> None:
+        """Cap nhat cau hinh chung cua lop NguonHoliday
+        
+        Tham so:
+            cau_hinh: Cau hinh cua do an
+
+        Tra ve:
+            Khong co
+
+        Ngoai le:
+            Khong co
+        """
+        cls.cau_hinh = cau_hinh
+        cls.COT_HOLIDAYS = cau_hinh["cac_cot_holidays"]
+        cls.COT_HOLIDAYS_ANH_VIET = {                                
+            "date": cls.COT_HOLIDAYS[0],
+            "unnamed: 1_level_1": cls.COT_HOLIDAYS[1],
+            "name": cls.COT_HOLIDAYS[2],
+            "type": cls.COT_HOLIDAYS[3],
+        }
 
     def nap(self) -> pd.DataFrame:
         """Nap du lieu bang holidays va doi ten cot sang tieng Viet.
@@ -218,7 +271,7 @@ class NguonHoliday(NguonDuLieu):
         Ngoai le: LoiNapDuLieu neu tep khong hop le hoac thieu cot bat buoc.
         """
         df_tho = doc_csv_tho(self.duong_dan)                                # Doc CSV tho
-        self.dataframe = xu_ly_ten_cot(df_tho, COT_HOLIDAYS_ANH_VIET)                # Kiem tra va doi ten cot sang tieng Viet
+        self.dataframe = xu_ly_ten_cot(df_tho, NguonHoliday.COT_HOLIDAYS_ANH_VIET)                # Kiem tra va doi ten cot sang tieng Viet
         return self.dataframe
 
 def chon_lop_nguon(duong_dan: Path | str) -> type[NguonDuLieu]:
@@ -263,22 +316,25 @@ def nap_du_lieu(duong_dan: Path | str) -> pd.DataFrame:
 # Chay thu
 if __name__ == "__main__":
     print("1. KIEM THU TRUONG HOP BINH THUONG")                         # Kiem tra cac truong hop binh thuong khong loi
-
+    cau_hinh_chung = cau_hinh.doc_cau_hinh("cau_hinh.yaml")
+    NguonOrder.cai_dat_cau_hinh(cau_hinh_chung)
+    NguonOrderItem.cai_dat_cau_hinh(cau_hinh_chung)
+    NguonHoliday.cai_dat_cau_hinh(cau_hinh_chung)
     # Kiem thu @classmethod tao_va_nap() va __repr__() tren 3 lop con
-    nguon_orders = NguonOrder.tao_va_nap(DUONG_DAN_ORDERS)           # Khoi tao va nap nhanh bang nguon_orders
+    nguon_orders = NguonOrder.tao_va_nap(cau_hinh_chung["duong_dan"]["data_orders"])           # Khoi tao va nap nhanh bang nguon_orders
     print(f"{repr(nguon_orders)}")
     print(f"Cot orders: {list(nguon_orders.dataframe.columns)}" + "\n")  
 
-    nguon_items = NguonOrderItem.tao_va_nap(DUONG_DAN_ITEMS)         # Khoi tao va nap nhanh bang nguon_items
+    nguon_items = NguonOrderItem.tao_va_nap(cau_hinh_chung["duong_dan"]["data_items"])         # Khoi tao va nap nhanh bang nguon_items
     print(f"{repr(nguon_items)}")
     print(f"Cot order_items: {list(nguon_items.dataframe.columns)}" + "\n")
 
-    nguon_holidays = NguonHoliday.tao_va_nap(DUONG_DAN_HOLIDAYS)     # Khoi tao va nap nhanh bang holidays
+    nguon_holidays = NguonHoliday.tao_va_nap(cau_hinh_chung["duong_dan"]["data_holidays"])     # Khoi tao va nap nhanh bang holidays
     print(f"{repr(nguon_holidays)}")
     print(f"Cot holidays: {list(nguon_holidays.dataframe.columns)}" + "\n")
     
     # Kiem thu ham dieu phoi nap_du_lieu() tren ca 3 bang
-    for duong_dan in [DUONG_DAN_ORDERS, DUONG_DAN_ITEMS, DUONG_DAN_HOLIDAYS]:         # Duyet qua 3 duong dan du lieu mau
+    for duong_dan in cau_hinh_chung["duong_dan"].values():         # Duyet qua 3 duong dan du lieu mau
         df_nap = nap_du_lieu(duong_dan)                            # Nap du lieu thong qua ham dieu phoi
         print(f"Ham nap_du_lieu('{duong_dan}') gom {len(df_nap)} dong. \n3 dong dau:")
         print(df_nap.head(3))                                               # In thu 3 dong dau cua tung bang

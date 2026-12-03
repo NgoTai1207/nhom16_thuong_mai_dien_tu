@@ -3,9 +3,9 @@
 import pandas as pd
 import pytest
 
-from olist.lam_sach import (
+from olist.lam_sach_du_lieu import (
     BangRongError,
-    COT_HOLIDAY,
+    COT_HOLIDAYS,
     COT_ITEMS,
     COT_ORDERS,
     DuLieuKhongHopLeError,
@@ -48,7 +48,7 @@ def test_lam_sach_holiday_binh_thuong() -> None:
             ["xx-yy", "Monday", "Loi", "Observance"],
             ["25-Dec", "Monday", "Christmas", "National Holiday"],
         ],
-        columns=COT_HOLIDAY,
+        columns=COT_HOLIDAYS,
     )
     kq = lam_sach(le)
     assert kq["ten_ngay_le"].tolist() == ["New Year", "Christmas"]
