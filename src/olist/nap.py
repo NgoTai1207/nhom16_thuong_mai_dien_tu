@@ -4,6 +4,10 @@ try:
     from lop_co_so import NguonDuLieu
 except ImportError:
     from olist.lop_co_so import NguonDuLieu
+try:
+    from olist.ngoai_le import LoiNapDuLieu
+except ImportError:
+    from ngoai_le import LoiNapDuLieu
 
 
 COT_ORDERS: dict[str, str] = {                                  # Tu dien dinh nghia ten cot chuan tieng Viet cho bang orders
@@ -191,12 +195,6 @@ class NguonHoliday(NguonDuLieu):
         self.dataframe = xu_ly_ten_cot(df_tho, COT_HOLIDAYS)                # Kiem tra va doi ten cot sang tieng Viet
         return self.dataframe
 
-class LoiNapDuLieu(Exception):
-    """Ngoai le tu dinh nghia cho cac loi trong qua trinh nap du lieu.
-
-    Thuoc tinh:
-        thong_bao: Chuoi mo ta chi tiet nguyen nhan gay ra loi nap du lieu.
-    """
 
     def __init__(self, thong_bao: str) -> None:
         """Khoi tao doi tuong ngoai le voi thong bao loi cu the.

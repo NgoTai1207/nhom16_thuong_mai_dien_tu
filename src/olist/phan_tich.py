@@ -3,9 +3,11 @@ from __future__ import annotations
 import pandas as pd
 from cau_hinh import COT_SAU_KET_HOP, TRANG_THAI
 
+try:
+    from olist.ngoai_le import LoiPhanTich
+except ImportError:
+    from ngoai_le import LoiPhanTich
 
-class LoiPhanTich(Exception):
-    """Ngoai le phat sinh khi du lieu dau vao cho phan tich khong hop le."""
 
 
 class BoPhanTich:

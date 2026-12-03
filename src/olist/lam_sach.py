@@ -2,6 +2,11 @@
 
 import pandas as pd
 
+try:
+    from olist.ngoai_le import LoiLamSach
+except ImportError:
+    from ngoai_le import LoiLamSach
+
 NAM_PHAN_TICH = 2017
 
 # Cac cot cua tung bang (ten cot da duoc doi sang tieng Viet o nap.py)
@@ -49,8 +54,6 @@ COT_DANH_MUC = ["trang_thai", "loai_ngay_le"]
 COT_NGAY_CHUAN_HOA = COT_NGAY_ORDERS + ["ngay_giao_cham_nhat", "ngay"]
 
 
-class LoiLamSach(Exception):
-    """Loi chung khi lam sach du lieu."""
 
 
 class BangRongError(LoiLamSach):

@@ -8,9 +8,10 @@ from cau_hinh import (COT_SAU_KET_HOP, NGAY_THUONG, LOAI_NGAY, TRANG_THAI,
                       BIEU_DO_DOANH_THU_TB_NAM)
 import phan_tich
 
-class LoiVeBieuDo(Exception):
-    """Ngoai le phat sinh trong qua trinh ve bieu do"""
-    pass
+try:
+    from olist.ngoai_le import LoiVeBieuDo
+except ImportError:
+    from ngoai_le import LoiVeBieuDo
 
 class BoBieuDo:
     """Lop BoBieuDo dung de ve cac bieu do cho bo du lieu
