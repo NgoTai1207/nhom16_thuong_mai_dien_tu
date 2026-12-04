@@ -1,58 +1,38 @@
 """Lam sach du lieu 3 bang (orders, order_items, holiday) bang lop BoLamSach."""
 
 import pandas as pd
+from nap import nap_du_lieu
+from cau_hinh import DUONG_DAN_ORDERS, DUONG_DAN_ITEMS, DUONG_DAN_HOLIDAYS, COT_ORDERS, COT_ITEMS, COT_HOLIDAYS, NAM_PHAN_TICH
 
 try:
     from olist.ngoai_le import LoiLamSach
 except ImportError:
     from ngoai_le import LoiLamSach
-
-NAM_PHAN_TICH = 2017
-
-# Cac cot cua tung bang (ten cot da duoc doi sang tieng Viet o nap.py)
-COT_ORDERS = [
-    "ma_don_hang",
-    "ma_khach_hang",
-    "trang_thai",
-    "ngay_dat_hang",
-    "thoi_gian_duyet_don",
-    "ngay_van_chuyen_kho",
-    "ngay_giao_khach",
-    "ngay_du_kien",
-]
+    
 COT_NGAY_ORDERS = [
-    "ngay_dat_hang",
-    "thoi_gian_duyet_don",
-    "ngay_van_chuyen_kho",
-    "ngay_giao_khach",
-    "ngay_du_kien",
+    COT_ORDERS[3],
+    COT_ORDERS[4],
+    COT_ORDERS[5],
+    COT_ORDERS[6],
+    COT_ORDERS[7],
 ]
-COT_ITEMS = [
-    "ma_don_hang",
-    "ma_san_pham_trong_don",
-    "ma_san_pham",
-    "ma_nguoi_ban",
-    "ngay_giao_cham_nhat",
-    "gia_tien",
-    "phi_van_chuyen",
-]
-COT_HOLIDAY = ["ngay", "ngay_trong_tuan", "ten_ngay_le", "loai_ngay_le"]
 
 # Cac cot bat buoc: dong thieu mot trong cac cot nay se bi bo
-BAT_BUOC_ORDERS = ["ma_don_hang", "ngay_dat_hang"]
+BAT_BUOC_ORDERS = [COT_ORDERS[0], COT_ORDERS[3]]
+
 BAT_BUOC_ITEMS = [
-    "ma_don_hang",
-    "ma_san_pham",
-    "ma_nguoi_ban",
-    "ma_san_pham_trong_don",
-    "gia_tien",
+    COT_ITEMS[0],
+    COT_ITEMS[2],
+    COT_ITEMS[3],
+    COT_ITEMS[1],
+    COT_ITEMS[5],
 ]
-BAT_BUOC_HOLIDAY = ["ngay"]
+BAT_BUOC_HOLIDAY = [COT_HOLIDAYS[0]]
 
 # Cac cot danh muc: duoc doi sang chu thuong de chuan hoa
-COT_DANH_MUC = ["trang_thai", "loai_ngay_le"]
-COT_NGAY_CHUAN_HOA = COT_NGAY_ORDERS + ["ngay_giao_cham_nhat", "ngay"]
+COT_DANH_MUC = [COT_ORDERS[2], COT_HOLIDAYS[3]]
 
+COT_NGAY_CHUAN_HOA = COT_NGAY_ORDERS + [COT_ITEMS[4], COT_HOLIDAYS[0]]
 
 
 
@@ -209,11 +189,11 @@ class BoLamSach:
         """
         if not isinstance(df, pd.DataFrame) or df.empty:
             raise BangRongError("Bang du lieu dua vao khong hop le hoac bi rong.")
-        if "ngay_dat_hang" in df.columns:
+        if COT_ORDERS[3] in df.columns:
             return "orders"
-        if "gia_tien" in df.columns:
+        if COT_ITEMS[5] in df.columns:
             return "items"
-        if "ten_ngay_le" in df.columns:
+        if COT_HOLIDAYS[2] in df.columns:
             return "holiday"
         raise ThieuCotError("Khong nhan dang duoc bang tu ten cot: " + str(list(df.columns)))
 
@@ -257,19 +237,19 @@ class BoLamSach:
         """
         self.kiem_tra_cot(df, COT_ITEMS, BAT_BUOC_ITEMS)
         kq = df[COT_ITEMS].copy().dropna(how="all")  # 1. bo dong trong
-        for cot in ["ma_don_hang", "ma_san_pham", "ma_nguoi_ban"]:
+        for cot in [COT_ITEMS[0], COT_ITEMS[2], COT_ITEMS[3]]:
             kq[cot] = self.lam_sach_chuoi(kq[cot])  # 2. id: bo khoang trang
-        kq["ngay_giao_cham_nhat"] = self.lam_sach_ngay(kq["ngay_giao_cham_nhat"])  # 3. ngay
-        kq["gia_tien"] = self.lam_sach_so(kq["gia_tien"])  # 4. cac cot so
-        kq["phi_van_chuyen"] = self.lam_sach_so(kq["phi_van_chuyen"]).fillna(0)
-        kq["ma_san_pham_trong_don"] = self.lam_sach_so(kq["ma_san_pham_trong_don"])
+        kq[COT_ITEMS[4]] = self.lam_sach_ngay(kq[COT_ITEMS[4]])  # 3. ngay
+        kq[COT_ITEMS[5]] = self.lam_sach_so(kq[COT_ITEMS[5]])  # 4. cac cot so
+        kq[COT_ITEMS[6]] = self.lam_sach_so(kq[COT_ITEMS[6]]).fillna(0)
+        kq[COT_ITEMS[1]] = self.lam_sach_so(kq[COT_ITEMS[1]])
         self.kiem_tra_cot(kq, [], BAT_BUOC_ITEMS)  # 5. kiem tra lai sau khi ep kieu
         kq = kq.dropna(subset=BAT_BUOC_ITEMS).copy()  # 6. bo dong thieu id hoac gia
-        kq["gia_tien"] = kq["gia_tien"].astype(float)  # 7. dat dung kieu
-        kq["phi_van_chuyen"] = kq["phi_van_chuyen"].astype(float)
-        kq["ma_san_pham_trong_don"] = kq["ma_san_pham_trong_don"].astype(int)
-        kq = kq[kq["gia_tien"] >= 0]  # 8. bo dong co gia am
-        kq = kq[kq["phi_van_chuyen"] >= 0]
+        kq[COT_ITEMS[5]] = kq[COT_ITEMS[5]].astype(float)  # 7. dat dung kieu
+        kq[COT_ITEMS[6]] = kq[COT_ITEMS[6]].astype(float)
+        kq[COT_ITEMS[1]] = kq[COT_ITEMS[1]].astype(int)
+        kq = kq[kq[COT_ITEMS[5]] >= 0]  # 8. bo dong co gia am
+        kq = kq[kq[COT_ITEMS[6]] >= 0]
         return kq.drop_duplicates().reset_index(drop=True)  # 9. bo dong trung
 
     # ----- Lam sach bang orders, holiday va ham lam_sach chinh -----
@@ -289,15 +269,15 @@ class BoLamSach:
         """
         self.kiem_tra_cot(df, COT_ORDERS, BAT_BUOC_ORDERS)
         kq = df[COT_ORDERS].copy().dropna(how="all")  # 1. bo dong trong
-        kq["ma_don_hang"] = self.lam_sach_chuoi(kq["ma_don_hang"])  # 2. cac cot chu
-        kq["ma_khach_hang"] = self.lam_sach_chuoi(kq["ma_khach_hang"])
-        kq["trang_thai"] = self.lam_sach_chuoi(kq["trang_thai"], viet_thuong=True)
+        kq[COT_ORDERS[0]] = self.lam_sach_chuoi(kq[COT_ORDERS[0]])  # 2. cac cot chu
+        kq[COT_ORDERS[1]] = self.lam_sach_chuoi(kq[COT_ORDERS[1]])
+        kq[COT_ORDERS[2]] = self.lam_sach_chuoi(kq[COT_ORDERS[2]], viet_thuong=True)
         for cot in COT_NGAY_ORDERS:
             kq[cot] = self.lam_sach_ngay(kq[cot])  # 3. 5 cot ngay
         self.kiem_tra_cot(kq, [], BAT_BUOC_ORDERS)  # 4. kiem tra lai sau khi ep kieu
         kq = kq.dropna(subset=BAT_BUOC_ORDERS)  # 5. bo dong thieu ma don hoac ngay dat
-        kq = kq[kq["ngay_dat_hang"].dt.year == self.nam]  # 6. chi giu nam 2017
-        return kq.drop_duplicates(subset=["ma_don_hang"]).reset_index(drop=True)  # 7. bo trung
+        kq = kq[kq[COT_ORDERS[3]].dt.year == self.nam]  # 6. chi giu nam 2017
+        return kq.drop_duplicates(subset=[COT_ORDERS[0]]).reset_index(drop=True)  # 7. bo trung
 
     def lam_sach_holiday(self, df: pd.DataFrame) -> pd.DataFrame:
         """Lam sach bang ngay le, chi giu cac ngay thuoc nam chi dinh.
@@ -312,16 +292,16 @@ class BoLamSach:
             ThieuCotError: khi thieu cot bat buoc.
             DuLieuKhongHopLeError: khi cot bat buoc toan gia tri thieu.
         """
-        self.kiem_tra_cot(df, COT_HOLIDAY, BAT_BUOC_HOLIDAY)
-        kq = df[COT_HOLIDAY].copy().dropna(how="all")  # 1. bo dong trong
-        kq["ngay_trong_tuan"] = self.lam_sach_chuoi(kq["ngay_trong_tuan"])  # 2. cac cot chu
-        kq["ten_ngay_le"] = self.lam_sach_chuoi(kq["ten_ngay_le"])
-        kq["loai_ngay_le"] = self.lam_sach_chuoi(kq["loai_ngay_le"], viet_thuong=True)
-        kq["ngay"] = self.lam_sach_ngay(self.them_nam(kq["ngay"]))  # 3. them nam, doi sang ngay
+        self.kiem_tra_cot(df, COT_HOLIDAYS, BAT_BUOC_HOLIDAY)
+        kq = df[COT_HOLIDAYS].copy().dropna(how="all")  # 1. bo dong trong
+        kq[COT_HOLIDAYS[1]] = self.lam_sach_chuoi(kq[COT_HOLIDAYS[1]])  # 2. cac cot chu
+        kq[COT_HOLIDAYS[2]] = self.lam_sach_chuoi(kq[COT_HOLIDAYS[2]])
+        kq[COT_HOLIDAYS[3]] = self.lam_sach_chuoi(kq[COT_HOLIDAYS[3]], viet_thuong=True)
+        kq[COT_HOLIDAYS[0]] = self.lam_sach_ngay(self.them_nam(kq[COT_HOLIDAYS[0]]))  # 3. them nam, doi sang ngay
         self.kiem_tra_cot(kq, [], BAT_BUOC_HOLIDAY)  # 4. kiem tra lai sau khi ep kieu
         kq = kq.dropna(subset=BAT_BUOC_HOLIDAY)  # 5. bo dong co ngay sai
-        kq = kq[kq["ngay"].dt.year == self.nam]  # 6. chi giu nam 2017
-        kq = kq.drop_duplicates().sort_values("ngay")  # 7. bo trung, sap xep theo ngay
+        kq = kq[kq[COT_HOLIDAYS[0]].dt.year == self.nam]  # 6. chi giu nam 2017
+        kq = kq.drop_duplicates().sort_values(COT_HOLIDAYS[0])  # 7. bo trung, sap xep theo ngay
         return kq.reset_index(drop=True)
 
     def lam_sach(self, df: pd.DataFrame) -> pd.DataFrame:
@@ -400,7 +380,7 @@ class BoLamSach:
         for cot in COT_NGAY_CHUAN_HOA:
             if cot in truoc.columns:
                 goc = truoc[cot].astype("string")
-                cot_ngay = self.them_nam(truoc[cot]) if cot == "ngay" else truoc[cot]
+                cot_ngay = self.them_nam(truoc[cot]) if cot == COT_HOLIDAYS[0] else truoc[cot]
                 ngay_sach = self.lam_sach_ngay(cot_ngay)
                 dinh_dang_chuan = ngay_sach.dt.strftime("%Y-%m-%d").astype("string")
                 dem += int((ngay_sach.notna() & (goc != dinh_dang_chuan)).sum())
@@ -429,8 +409,8 @@ class BoLamSach:
         """
         self.nhan_dang(truoc)
         khoa = None  # bang orders xet trung theo ma don hang, bang khac xet ca dong
-        if "ngay_dat_hang" in truoc.columns:
-            khoa = ["ma_don_hang"]
+        if COT_ORDERS[3] in truoc.columns:
+            khoa = [COT_ORDERS[0]]
         thieu_truoc = int(truoc.isna().sum().sum())
         trung_truoc = int(truoc.duplicated(subset=khoa).sum())
         thieu_sau = 0
@@ -501,10 +481,18 @@ if __name__ == "__main__":
             ["01-Jan", "Sunday", "New Year ", "National Holiday"],
             ["25-Dec", "Monday", "Christmas", "National Holiday"],
         ],
-        columns=COT_HOLIDAY,
+        columns=COT_HOLIDAYS,
     )
     holiday_sach = lam_sach(mau_holiday)
     print("\nBang holiday sau lam sach:")
     print(holiday_sach)
     print("Thong ke:", thong_ke_lam_sach(mau_holiday, holiday_sach))
+
+    du_lieu_orders = nap_du_lieu(DUONG_DAN_ORDERS)
+    lam_sach(du_lieu_orders).to_csv("data/interim/orders_clean.csv", index = False)
+    du_lieu_items = nap_du_lieu(DUONG_DAN_ITEMS)
+    lam_sach(du_lieu_items).to_csv("data/interim/order_items_clean.csv", index = False)
+    du_lieu_holidays = nap_du_lieu(DUONG_DAN_HOLIDAYS)
+    lam_sach(du_lieu_holidays).to_csv("data/interim/holidays_clean.csv",index = False)
+
 

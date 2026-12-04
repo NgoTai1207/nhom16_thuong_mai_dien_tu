@@ -16,10 +16,13 @@ class NguonDuLieu(ABC):
         """Khoi tao cac thuoc tinh co ban cho nguon du lieu.
 
         Tham so:
-            duong_dan: Duong dan toi tep du lieu dau vao.
-            ten_bang: Ten bang du lieu tuong ung (mac dinh la chuoi rong).
-        Tra ve: None.
-        Ngoai le: Khong co.
+            duong_dan: Duong dan toi tep du lieu dau vao.            ten_bang: Ten bang du lieu tuong ung (mac dinh la chuoi rong).
+        
+        Tra ve:
+            Khong co
+
+        Ngoai le:
+            Khong co
         """
         self.ten_bang = ten_bang
         self.duong_dan = Path(duong_dan)

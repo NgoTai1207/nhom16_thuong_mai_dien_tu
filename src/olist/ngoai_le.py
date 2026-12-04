@@ -20,3 +20,6 @@ class LoiPhanTich(NgoaiLe):
 
 class LoiVeBieuDo(NgoaiLe):
     """Ngoai le phat sinh trong qua trinh ve va luu bieu do."""
+
+class LoiDocCauHinh(NgoaiLe):
+    """Ngoai le phat sinh khi doc hoac kiem tra tep cau hinh."""
