@@ -1,11 +1,11 @@
 import matplotlib.pyplot as plt
 import pandas as pd
 from pathlib import Path
-from cau_hinh import (COT_SAU_KET_HOP, NGAY_THUONG, LOAI_NGAY, TRANG_THAI,
-                      THU_MUC_RA, BIEU_DO_DON_HANG_TB, 
-                      BIEU_DO_DOANH_THU_TB, BIEU_DO_DON_HANG_TB_NAM, 
-                      BIEU_DO_DOANH_THU_TB_NAM)
-import phan_tich
+
+try:
+    from . import cau_hinh, phan_tich
+except ImportError:
+    import cau_hinh, phan_tich
 
 class LoiVeBieuDo(Exception):
     """Ngoai le phat sinh trong qua trinh ve bieu do"""
@@ -18,8 +18,42 @@ class BoBieuDo:
         Doi tuong cua lop BoPhanTich
     """
     so_lan_goi = 0
+    cau_hinh = None
+    COT_SAU_KET_HOP = None
+    NGAY_THUONG = None
+    LOAI_NGAY = None
+    THU_MUC_RA = None
+    BIEU_DO_DON_HANG_TB = None
+    BIEU_DO_DOANH_THU_TB = None
+    BIEU_DO_DON_HANG_TB_NAM = None
+    BIEU_DO_DOANH_THU_TB_NAM = None
+
+    
+    @classmethod
+    def cai_dat_cau_hinh(cls, cau_hinh: dict) -> None:
+        """Cap nhat cau hinh chung cua lop BoBieuDo
+        
+        Tham so:
+            cau_hinh: Cau hinh cua do an
+
+        Tra ve:
+            Khong co
+
+        Ngoai le:
+            Khong co
+        """
+        cls.cau_hinh = cau_hinh
+        cls.COT_SAU_KET_HOP = cau_hinh["cac_cot_sau_ket_hop"]
+        cls.NGAY_THUONG = cau_hinh["ngay_thuong"]
+        cls.LOAI_NGAY = cau_hinh["loai_ngay"]
+        cls.THU_MUC_RA = cau_hinh["thu_muc_ra"]
+        cls.BIEU_DO_DON_HANG_TB = cau_hinh["thong_so_bieu_do"]["don_hang_tb"]
+        cls.BIEU_DO_DOANH_THU_TB = cau_hinh["thong_so_bieu_do"]["doanh_thu_tb"]
+        cls.BIEU_DO_DON_HANG_TB_NAM = cau_hinh["thong_so_bieu_do"]["don_hang_tb_nam"]
+        cls.BIEU_DO_DOANH_THU_TB_NAM = cau_hinh["thong_so_bieu_do"]["doanh_thu_tb_nam"]
 
     def __init__(self, df: pd.DataFrame):
+        phan_tich.BoPhanTich.cai_dat_cau_hinh(BoBieuDo.cau_hinh)
         self.du_lieu = phan_tich.BoPhanTich(df)
 
     @staticmethod
@@ -127,10 +161,9 @@ class BoBieuDo:
             Khong co
         """
         bang = self.du_lieu.tra_loi_cau_2()
-        bang["thang"] = range(1,13)
         duong_dan = BoBieuDo.bieu_do_cot_nhom(bang["thang"], bang["don_trung_binh_ngay_le"], 
                                 bang["don_trung_binh_ngay_thuong"], thu_muc_ra, 
-                                **BIEU_DO_DON_HANG_TB)
+                                **BoBieuDo.BIEU_DO_DON_HANG_TB)
         return duong_dan
 
     def ve_bieu_do_cau_3(self, thu_muc_ra: str|Path) -> Path:
@@ -146,10 +179,9 @@ class BoBieuDo:
             Khong co
         """
         bang = self.du_lieu.tra_loi_cau_3()
-        bang["thang"] = range(1,13)
         duong_dan = BoBieuDo.bieu_do_cot_nhom(bang["thang"], bang["doanh_thu_trung_binh_ngay_le"], 
                                 bang["doanh_thu_trung_binh_ngay_thuong"], thu_muc_ra, 
-                                **BIEU_DO_DOANH_THU_TB)
+                                **BoBieuDo.BIEU_DO_DOANH_THU_TB)
         return duong_dan
 
     def ve_bieu_do_cau_4(self, thu_muc_ra: str|Path) -> list[Path]:
@@ -166,11 +198,11 @@ class BoBieuDo:
             Khong co
         """
         bang = self.du_lieu.tra_loi_cau_4()
-        bang["bang_so_sanh"]["loai_ngay"] = LOAI_NGAY
+        bang["bang_so_sanh"]["loai_ngay"] = BoBieuDo.LOAI_NGAY
         duong_dan_1 = self.bieu_do_cot(bang["bang_so_sanh"]["loai_ngay"], bang["bang_so_sanh"]["don_trung_binh_ngay"], 
-                                       thu_muc_ra, **BIEU_DO_DON_HANG_TB_NAM)
+                                       thu_muc_ra, **BoBieuDo.BIEU_DO_DON_HANG_TB_NAM)
         duong_dan_2 = self.bieu_do_cot(bang["bang_so_sanh"]["loai_ngay"], bang["bang_so_sanh"]["doanh_thu_trung_binh_ngay"], 
-                                       thu_muc_ra, **BIEU_DO_DOANH_THU_TB_NAM)
+                                       thu_muc_ra, **BoBieuDo.BIEU_DO_DOANH_THU_TB_NAM)
         return [duong_dan_1, duong_dan_2]
 
     def ve_bieu_do_phan_tich(self, thu_muc_ra: str | Path)-> list[Path]:
@@ -214,11 +246,13 @@ def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
     return duong_dan
 
 if __name__ == "__main__":
+    cau_hinh_chung = cau_hinh.doc_cau_hinh("cau_hinh.yaml")
+    BoBieuDo.cai_dat_cau_hinh(cau_hinh_chung)
     du_lieu = pd.read_csv("data/processed/data_clean.csv")
-    ket_qua = ve_bieu_do(du_lieu, THU_MUC_RA)
+    ket_qua = ve_bieu_do(du_lieu, BoBieuDo.THU_MUC_RA)
     print(ket_qua)
     try:
-        print(ve_bieu_do(pd.DataFrame(), THU_MUC_RA))
+        print(ve_bieu_do(pd.DataFrame(), BoBieuDo.THU_MUC_RA))
     except LoiVeBieuDo as er:
         print(f"Truong hop du lieu rong: {er}")
 
