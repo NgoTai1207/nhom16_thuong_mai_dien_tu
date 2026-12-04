@@ -1,12 +1,20 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 import pandas as pd
-from cau_hinh import COT_SAU_KET_HOP, TRANG_THAI
 
 try:
+    from olist.cau_hinh import doc_cau_hinh
     from olist.ngoai_le import LoiPhanTich
 except ImportError:
+    from cau_hinh import doc_cau_hinh
     from ngoai_le import LoiPhanTich
+
+_DUONG_DAN_CAU_HINH = Path(__file__).resolve().parents[2] / "cau_hinh.yaml"
+_CAU_HINH = doc_cau_hinh(_DUONG_DAN_CAU_HINH)
+COT_SAU_KET_HOP: list[str] = _CAU_HINH["cac_cot_sau_ket_hop"]
+TRANG_THAI: str = _CAU_HINH["trang_thai_doanh_thu"]
 
 
 
