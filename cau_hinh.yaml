@@ -76,6 +76,8 @@ thong_so_bieu_do:
     bieu_do: "Doanh thu"
   }
 
+trang_thai_chuong_trinh: ["nap", "lam_sach", "ket_hop", "phan_tich", "bieu_do"]
+
 thu_muc_ra: "ket_qua/hinh"
 
 thu_muc_ket_qua : "ket_qua"
