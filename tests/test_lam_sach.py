@@ -6,12 +6,9 @@ import pandas as pd
 import pytest
 
 from olist.cau_hinh import doc_cau_hinh
+from olist.ngoai_le import LoiLamSach
 from olist.lam_sach_du_lieu import (
-    BangRongError,
     BoLamSach,
-    DuLieuKhongHopLeError,
-    LoiLamSach,
-    ThieuCotError,
     lam_sach,
     thong_ke_lam_sach,
 )
@@ -20,12 +17,7 @@ THU_MUC_GOC = Path(__file__).resolve().parents[1]
 DUONG_DAN_CAU_HINH = THU_MUC_GOC / "cau_hinh.yaml"
 THU_MUC_MAU = Path(__file__).parent / "du_lieu_mau"
 
-
-@pytest.fixture(autouse=True)
-def nap_cau_hinh_chung() -> None:
-    """Nap cau hinh tu cau_hinh.yaml cho BoLamSach truoc moi bai kiem thu."""
-    BoLamSach.cai_dat_cau_hinh(doc_cau_hinh(DUONG_DAN_CAU_HINH))
-
+BoLamSach.cai_dat_cau_hinh(doc_cau_hinh(DUONG_DAN_CAU_HINH))
 
 def test_lam_sach_du_lieu_hop_le() -> None:
     """Ham 1: doc mau_orders.csv va mau_items.csv, kiem tra lam sach va khong sua bang goc."""
@@ -45,14 +37,14 @@ def test_lam_sach_du_lieu_hop_le() -> None:
 
 def test_lam_sach_bang_rong() -> None:
     """Ham 2 (ca bien): bang rong phai phat sinh BangRongError."""
-    with pytest.raises(BangRongError):
+    with pytest.raises(LoiLamSach):
         lam_sach(pd.DataFrame())
 
 
 def test_lam_sach_thieu_cot_bat_buoc() -> None:
     """Ham 3 (ca bien): doc mau_items.csv, bo bot 1 cot bat buoc de bat ThieuCotError."""
     mau = pd.read_csv(THU_MUC_MAU / "mau_items.csv")
-    with pytest.raises(ThieuCotError):
+    with pytest.raises(LoiLamSach):
         lam_sach(mau.drop(columns=["phi_van_chuyen"]))
 
 
@@ -60,5 +52,5 @@ def test_lam_sach_cot_toan_gia_tri_thieu() -> None:
     """Ham 4 (ca bien): gan cot gia_tien toan gia tri thieu de bat DuLieuKhongHopLeError."""
     mau = pd.read_csv(THU_MUC_MAU / "mau_items.csv")
     mau["gia_tien"] = None
-    with pytest.raises(DuLieuKhongHopLeError):
+    with pytest.raises(LoiLamSach):
         lam_sach(mau)

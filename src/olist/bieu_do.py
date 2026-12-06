@@ -83,26 +83,26 @@ class BoBieuDo:
 
     @staticmethod
     def xuat_bang(bang: pd.DataFrame, thu_muc_ra: str|Path) -> Path:
-            """Xuat bang du lieu vao thu_muc_ra
+        """Xuat bang du lieu vao thu_muc_ra
             
-            Tham so:
-                bang: Bang du lieu
-                thu_muc_ra: Noi luu bang du lieu sau khi chay lenh
+        Tham so:
+            bang: Bang du lieu
+            thu_muc_ra: Noi luu bang du lieu sau khi chay lenh
     
-            Tra ve:
-                Duong dan chi toi noi luu bang
+        Tra ve:
+            Duong dan chi toi noi luu bang
     
-            Ngoai le:
-                Thieu thu muc xuat bang
-            """
-            if thu_muc_ra == "" or thu_muc_ra is None:
-                raise LoiVeBieuDo("Thieu thu muc xuat bang")
-            BoBieuDo.so_lan_ve_bang += 1
-            p = Path(thu_muc_ra)/"bang"
-            duong_dan = p/f"bang_{BoBieuDo.so_lan_ve_bang}.csv"
-            p.mkdir(parents= True, exist_ok= True)
-            bang.to_csv(duong_dan, encoding = "utf-8-sig", index = False)
-            return Path(duong_dan)
+        Ngoai le:
+            Thieu thu muc xuat bang
+        """
+        if thu_muc_ra == "" or thu_muc_ra is None:
+            raise LoiVeBieuDo("Thieu thu muc xuat bang")
+        BoBieuDo.so_lan_ve_bang += 1
+        p = Path(thu_muc_ra)/"bang"
+        duong_dan = p/f"bang_{BoBieuDo.so_lan_ve_bang}.csv"
+        p.mkdir(parents= True, exist_ok= True)
+        bang.to_csv(duong_dan, encoding = "utf-8-sig", index = False)
+        return Path(duong_dan)
 
     @staticmethod
     def bieu_do_cot(du_lieu_x: pd.Series, du_lieu_y: pd.Series, thu_muc_ra: str|Path, **tuy_chon: dict) -> Path:
@@ -145,6 +145,7 @@ class BoBieuDo:
         Tham so:
             du_lieu_x: Series chua du lieu o truc x
             du_lieu_y1: Series chua du lieu o truc y, danh cho cot 1
+            du_lieu_y2: Series chua du lieu o truc y, danh cho cot 2
             thu_muc_ra: Noi luu hinh bieu do sau khi chay lenh
             **tuy_chon: Thong so de ve bieu do, goi tu cau_hinh.yaml
         
@@ -252,14 +253,14 @@ class BoBieuDo:
 
 
 def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
-    """Ve 4 bieu do theo cac cau hoi phan tich tu du lieu da lam sach va ket hop
+    """Ve 4 bieu do va ba bang du lieu theo cac cau hoi phan tich
 
     Tham so:
         df: DataFrame sau khi lam sach va ket hop
-        thu_muc_ra: Noi luu hinh bieu do sau khi chay lenh
+        thu_muc_ra: Noi luu hinh bieu do va bang sau khi chay lenh
 
     Tra ve:
-        List cac duong dan tuong ung voi tung bieu do
+        List cac duong dan tuong ung voi tung bieu do va bang du lieu
     
     Ngoai le:
         Thieu du lieu bat buoc

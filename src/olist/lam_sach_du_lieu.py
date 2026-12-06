@@ -4,24 +4,10 @@ import pandas as pd
 
 try:
     from . import nap, cau_hinh
+    from .ngoai_le import LoiLamSach
 except ImportError:
     import nap, cau_hinh
-
-
-class LoiLamSach(Exception):
-    """Loi chung khi lam sach du lieu."""
-
-
-class BangRongError(LoiLamSach):
-    """Bang du lieu dua vao la rong hoac khong phai DataFrame."""
-
-
-class ThieuCotError(LoiLamSach):
-    """Bang du lieu thieu cot bat buoc hoac khong nhan dang duoc bang."""
-
-
-class DuLieuKhongHopLeError(LoiLamSach):
-    """Cot bat buoc chua toan gia tri thieu, khong the lam sach."""
+    from ngoai_le import LoiLamSach
 
 
 class BoLamSach:
@@ -216,18 +202,18 @@ class BoLamSach:
             Ten bang: 'orders', 'items' hoac 'holiday'.
 
         Ngoai le:
-            BangRongError: khi df khong phai DataFrame hoac bi rong.
-            ThieuCotError: khi khong khop bang nao.
+            Khi df khong phai DataFrame hoac bi rong.
+            Khi khong khop bang nao.
         """
         if not isinstance(df, pd.DataFrame) or df.empty:
-            raise BangRongError("Bang du lieu dua vao khong hop le hoac bi rong.")
+            raise LoiLamSach("Bang du lieu dua vao khong hop le hoac bi rong.")
         if BoLamSach.COT_ORDERS[3] in df.columns:
             return "orders"
         if BoLamSach.COT_ITEMS[5] in df.columns:
             return "items"
         if BoLamSach.COT_HOLIDAYS[2] in df.columns:
             return "holiday"
-        raise ThieuCotError("Khong nhan dang duoc bang tu ten cot: " + str(list(df.columns)))
+        raise LoiLamSach("Khong nhan dang duoc bang tu ten cot: " + str(list(df.columns)))
 
     @staticmethod
     def kiem_tra_cot(df: pd.DataFrame, cot_can: list[str], cot_bat_buoc: list[str]) -> None:
@@ -242,15 +228,15 @@ class BoLamSach:
             None.
 
         Ngoai le:
-            ThieuCotError: khi thieu it nhat mot cot can thiet.
-            DuLieuKhongHopLeError: khi mot cot bat buoc toan gia tri thieu.
+            Khi thieu it nhat mot cot can thiet.
+            Khi mot cot bat buoc toan gia tri thieu.
         """
         for cot in cot_can:
             if cot not in df.columns:
-                raise ThieuCotError("Thieu cot bat buoc: " + cot)
+                raise LoiLamSach("Thieu cot bat buoc: " + cot)
         for cot in cot_bat_buoc:
             if df[cot].isna().all():
-                raise DuLieuKhongHopLeError("Cot toan gia tri thieu: " + cot)
+                raise LoiLamSach("Cot toan gia tri thieu: " + cot)
 
     # ----- Lam sach bang items -----
 
@@ -264,8 +250,8 @@ class BoLamSach:
             Bang order_items da lam sach.
 
         Ngoai le:
-            ThieuCotError: khi thieu cot bat buoc.
-            DuLieuKhongHopLeError: khi cot bat buoc toan gia tri thieu.
+            Khi thieu cot bat buoc.
+            Khi cot bat buoc toan gia tri thieu.
         """
         self.kiem_tra_cot(df, BoLamSach.COT_ITEMS, BoLamSach.BAT_BUOC_ITEMS)
         kq = df[BoLamSach.COT_ITEMS].copy().dropna(how="all")  # 1. bo dong trong
@@ -296,8 +282,8 @@ class BoLamSach:
             Bang orders da lam sach.
 
         Ngoai le:
-            ThieuCotError: khi thieu cot bat buoc.
-            DuLieuKhongHopLeError: khi cot bat buoc toan gia tri thieu.
+            Khi thieu cot bat buoc.
+            Khi cot bat buoc toan gia tri thieu.
         """
         self.kiem_tra_cot(df, BoLamSach.COT_ORDERS, BoLamSach.BAT_BUOC_ORDERS)
         kq = df[BoLamSach.COT_ORDERS].copy().dropna(how="all")  # 1. bo dong trong
@@ -321,8 +307,8 @@ class BoLamSach:
             Bang holiday da lam sach, sap xep theo ngay tang dan.
 
         Ngoai le:
-            ThieuCotError: khi thieu cot bat buoc.
-            DuLieuKhongHopLeError: khi cot bat buoc toan gia tri thieu.
+            khi thieu cot bat buoc.
+            khi cot bat buoc toan gia tri thieu.
         """
         self.kiem_tra_cot(df, BoLamSach.COT_HOLIDAYS, BoLamSach.BAT_BUOC_HOLIDAY)
         kq = df[BoLamSach.COT_HOLIDAYS].copy().dropna(how="all")  # 1. bo dong trong
@@ -346,9 +332,9 @@ class BoLamSach:
             Bang da lam sach, index duoc danh lai tu 0.
 
         Ngoai le:
-            BangRongError: khi df rong.
-            ThieuCotError: khi thieu cot bat buoc.
-            DuLieuKhongHopLeError: khi cot bat buoc toan gia tri thieu.
+            khi df rong.
+            khi thieu cot bat buoc.
+            khi cot bat buoc toan gia tri thieu.
         """
         ten_bang = self.nhan_dang(df)
         if ten_bang == "orders":
@@ -370,9 +356,9 @@ class BoLamSach:
             Ban sao DataFrame da duoc lam sach.
 
         Ngoai le:
-            BangRongError: khi df rong hoac khong phai DataFrame.
-            ThieuCotError: khi thieu cot bat buoc.
-            DuLieuKhongHopLeError: khi cot bat buoc toan gia tri thieu.
+            khi df rong hoac khong phai DataFrame.
+            khi thieu cot bat buoc.
+            khi cot bat buoc toan gia tri thieu.
         """
         return self.lam_sach(df)
 
@@ -436,8 +422,8 @@ class BoLamSach:
             Tu dien dung 4 khoa, moi khoa la mot so nguyen.
 
         Ngoai le:
-            BangRongError: khi truoc rong hoac sau khong phai DataFrame.
-            ThieuCotError: khi khong nhan dang duoc bang.
+            khi truoc rong hoac sau khong phai DataFrame.
+            khi khong nhan dang duoc bang.
         """
         self.nhan_dang(truoc)
         khoa = None  # bang orders xet trung theo ma don hang, bang khac xet ca dong
@@ -470,9 +456,9 @@ def lam_sach(df: pd.DataFrame) -> pd.DataFrame:
         Bang da lam sach.
 
     Ngoai le:
-        BangRongError: khi df rong.
-        ThieuCotError: khi thieu cot bat buoc.
-        DuLieuKhongHopLeError: khi cot bat buoc toan gia tri thieu.
+        khi df rong.
+        khi thieu cot bat buoc.
+        khi cot bat buoc toan gia tri thieu.
     """
     return BoLamSach()(df)
 
@@ -525,11 +511,11 @@ if __name__ == "__main__":
     print(holiday_sach)
     print("Thong ke:", thong_ke_lam_sach(mau_holiday, holiday_sach))
 
-    """du_lieu_orders = nap.nap_du_lieu(cau_hinh_chung["duong_dan"]["data_orders"])
+    du_lieu_orders = nap.nap_du_lieu(cau_hinh_chung["duong_dan"]["data_orders"])
     lam_sach(du_lieu_orders).to_csv("data/interim/orders_clean.csv", index = False)
     du_lieu_items = nap.nap_du_lieu(cau_hinh_chung["duong_dan"]["data_items"])
     lam_sach(du_lieu_items).to_csv("data/interim/order_items_clean.csv", index = False)
     du_lieu_holidays = nap.nap_du_lieu(cau_hinh_chung["duong_dan"]["data_holidays"])
-    lam_sach(du_lieu_holidays).to_csv("data/interim/holidays_clean.csv",index = False)"""
+    lam_sach(du_lieu_holidays).to_csv("data/interim/holidays_clean.csv",index = False)
 
 

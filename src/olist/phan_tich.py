@@ -11,11 +11,6 @@ except ImportError:
     from cau_hinh import doc_cau_hinh
     from ngoai_le import LoiPhanTich
 
-_DUONG_DAN_CAU_HINH = Path(__file__).resolve().parents[2] / "cau_hinh.yaml"
-_CAU_HINH = doc_cau_hinh(_DUONG_DAN_CAU_HINH)
-COT_SAU_KET_HOP: list[str] = _CAU_HINH["cac_cot_sau_ket_hop"]
-TRANG_THAI: str = _CAU_HINH["trang_thai_doanh_thu"]
-
 
 
 class BoPhanTich:
@@ -25,8 +20,8 @@ class BoPhanTich:
         _df: bang du lieu don hang da lam sach va bo sung cot phu tro.
     """
 
-    COT_BAT_BUOC = COT_SAU_KET_HOP
-    TRANG_THAI_DOANH_THU = TRANG_THAI
+    COT_BAT_BUOC = None
+    TRANG_THAI_DOANH_THU = None
 
     @classmethod
     def cai_dat_cau_hinh(cls, cau_hinh: dict | None) -> None:
@@ -386,7 +381,8 @@ if __name__ == "__main__":
             "Carnival Friday",
         ],
     })
-
+    cau_hinh_chung = doc_cau_hinh("cau_hinh.yaml")
+    BoPhanTich.cai_dat_cau_hinh(cau_hinh_chung)
     print("1. KIEM THU HAM TONG_HOP")
     bang = tong_hop(du_lieu_mau, ["thang", "loai_ngay"])
     print(bang.to_string(index=False))

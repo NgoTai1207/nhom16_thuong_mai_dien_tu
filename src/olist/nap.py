@@ -10,6 +10,7 @@ try:
     from lop_co_so import NguonDuLieu
 except ImportError:
     from olist.lop_co_so import NguonDuLieu
+
 try:
     from olist.ngoai_le import LoiNapDuLieu
 except ImportError:
