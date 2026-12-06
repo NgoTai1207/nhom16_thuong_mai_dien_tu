@@ -1,6 +1,11 @@
 from pathlib import Path
 import pandas as pd
-import cau_hinh
+
+try:
+    from . import cau_hinh
+except ImportError:
+    import cau_hinh
+    
 try:
     from lop_co_so import NguonDuLieu
 except ImportError:
@@ -163,20 +168,6 @@ class NguonOrderItem(NguonDuLieu):
     cau_hinh = None
     COT_ITEMS = None
     COT_ITEMS_ANH_VIET = None # Tu dien dinh nghia ten cot chuan tieng Viet cho bang orders_items
-
-    def __init__(self, duong_dan: Path | str) -> None:
-        """Khoi tao doi tuong nguon du lieu cho bang order_items.
-
-        Tham so:
-            duong_dan: Duong dan toi tep olist_order_items_dataset.csv.
-
-        Tra ve:
-            Khong co.
-        
-        Ngoai le: 
-            Khong co.
-        """
-        super().__init__(duong_dan, ten_bang = "order_items")
     
     @classmethod
     def cai_dat_cau_hinh(cls, cau_hinh: dict) -> None:
@@ -203,11 +194,25 @@ class NguonOrderItem(NguonDuLieu):
             "freight_value": cls.COT_ITEMS[6],
         }
 
+    def __init__(self, duong_dan: Path | str) -> None:
+        """Khoi tao doi tuong nguon du lieu cho bang items.
+
+        Tham so:
+            duong_dan: Duong dan toi tep olist_order_items_dataset.csv.
+
+        Tra ve:
+            Khong co.
+        
+        Ngoai le: 
+            Khong co.
+        """
+        super().__init__(duong_dan, ten_bang = "items")
+
     def nap(self) -> pd.DataFrame:
-        """Nap du lieu bang order_items va doi ten cot sang tieng Viet.
+        """Nap du lieu bang items va doi ten cot sang tieng Viet.
 
         Tham so: Khong co.
-        Tra ve: Bang pd.DataFrame cua order_items da chuan hoa ten cot tieng Viet.
+        Tra ve: Bang pd.DataFrame cua items da chuan hoa ten cot tieng Viet.
         Ngoai le: LoiNapDuLieu neu tep khong hop le hoac thieu cot bat buoc.
         """
         df_tho = doc_csv_tho(self.duong_dan)                                # Doc tep CSV tho
@@ -226,20 +231,6 @@ class NguonHoliday(NguonDuLieu):
     cau_hinh = None
     COT_HOLIDAYS = None
     COT_HOLIDAYS_ANH_VIET = None # Tu dien dinh nghia ten cot chuan tieng Viet cho bang holidays
-
-    def __init__(self, duong_dan: Path | str) -> None:
-        """Khoi tao doi tuong nguon du lieu cho bang holidays.
-
-        Tham so:
-            duong_dan: Duong dan toi tep brazil_holiday_2017.csv.
-        
-        Tra ve:
-            Khong co.
-        
-        Ngoai le:
-            Khong co.
-        """
-        super().__init__(duong_dan, ten_bang = "holidays")
 
     @classmethod
     def cai_dat_cau_hinh(cls, cau_hinh: dict) -> None:
@@ -262,6 +253,20 @@ class NguonHoliday(NguonDuLieu):
             "name": cls.COT_HOLIDAYS[2],
             "type": cls.COT_HOLIDAYS[3],
         }
+
+    def __init__(self, duong_dan: Path | str) -> None:
+        """Khoi tao doi tuong nguon du lieu cho bang holidays.
+
+        Tham so:
+            duong_dan: Duong dan toi tep brazil_holiday_2017.csv.
+        
+        Tra ve:
+            Khong co.
+        
+        Ngoai le:
+            Khong co.
+        """
+        super().__init__(duong_dan, ten_bang = "holidays")
 
     def nap(self) -> pd.DataFrame:
         """Nap du lieu bang holidays va doi ten cot sang tieng Viet.

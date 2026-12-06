@@ -3,5 +3,5 @@ from .lam_sach_du_lieu import lam_sach, thong_ke_lam_sach
 from .phan_tich import tong_hop, tra_loi_cau_hoi
 from .bieu_do import ve_bieu_do
 
-__all__ = ["nap_du_lieu", "lam_sach_du_lieu", "thong_ke_lam_sach",
+__all__ = ["nap_du_lieu", "lam_sach", "thong_ke_lam_sach",
 "tong_hop", "tra_loi_cau_hoi", "ve_bieu_do"]

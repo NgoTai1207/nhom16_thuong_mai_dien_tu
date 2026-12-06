@@ -12,7 +12,7 @@ interim:
   clean_holidays: "data/interim/clean_holidays.parquet"
   merged_data: "data/interim/clean_data.parquet"
 
-processed: "data/processed/data.csv"
+processed: "data/processed/clean_data.csv"
 
 nam_phan_tich: 2017
 
@@ -76,6 +76,6 @@ thong_so_bieu_do:
     bieu_do: "Doanh thu"
   }
 
-thu_muc_ra: "ket_qua/hinh"
+thu_muc_ra: "ket_qua"
 
-thu_muc_ket_qua : "ket_qua"
+thu_muc_log : "ket_qua/nhat_ky.log"

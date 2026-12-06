@@ -1,5 +1,8 @@
 import pandas as pd
-from cau_hinh import COT_ORDERS, COT_ITEMS, COT_HOLIDAYS, COT_SAU_KET_HOP
+try:
+    from . import cau_hinh
+except ImportError:
+    import cau_hinh
 
 try:
     from olist.ngoai_le import LoiKetHop
@@ -14,6 +17,30 @@ class BoKetHop:
         bang_items: du lieu order_items sau khi duoc lam sach
         bang_holidays: du lieu holidays sau khi duoc lam sach
     """
+    cau_hinh = None
+    COT_ORDERS = None
+    COT_ITEMS = None
+    COT_HOLIDAYS = None
+    COT_SAU_KET_HOP = None
+    @classmethod
+    def cai_dat_cau_hinh(cls, cau_hinh: dict) -> None:
+        """Cap nhat cau hinh chung cua lop BoKetHop
+        
+        Tham so:
+            cau_hinh: Cau hinh cua do an
+
+        Tra ve:
+            Khong co
+
+        Ngoai le:
+            Khong co
+        """
+        cls.cau_hinh = cau_hinh
+        cls.COT_ORDERS = cau_hinh["cac_cot_orders"]
+        cls.COT_ITEMS = cau_hinh["cac_cot_items"]
+        cls.COT_HOLIDAYS = cau_hinh["cac_cot_holidays"]
+        cls.COT_SAU_KET_HOP = cau_hinh["cac_cot_sau_ket_hop"]
+
     def __init__(self, bang_orders: pd.DataFrame, bang_items: pd.DataFrame, 
                  bang_holidays: pd.DataFrame):
         """Khoi tao lop BoKetHop"""
@@ -37,9 +64,9 @@ class BoKetHop:
         """
         if df.empty:
             raise LoiKetHop("DataFrame dau vao la rong")
-        ket_qua = (df.groupby(COT_ITEMS[0], as_index = False)
-               [COT_ITEMS[5]].sum().round(2)
-               .rename(columns ={COT_ITEMS[5]: COT_SAU_KET_HOP[3]}))
+        ket_qua = (df.groupby(BoKetHop.COT_ITEMS[0], as_index = False)
+               [BoKetHop.COT_ITEMS[5]].sum().round(2)
+               .rename(columns ={BoKetHop.COT_ITEMS[5]: BoKetHop.COT_SAU_KET_HOP[3]}))
         return ket_qua
     
     @staticmethod
@@ -75,14 +102,14 @@ class BoKetHop:
         """
         bang_tien_don = BoKetHop.tien_moi_don(self.bang_items)
         trung_gian = (pd.merge(self.bang_orders, bang_tien_don, 
-                               on = COT_ORDERS[0], how = 'left'))
+                               on = BoKetHop.COT_ORDERS[0], how = 'left'))
         ket_qua = (pd.merge(trung_gian, self.bang_holidays, 
-                    left_on = COT_ORDERS[3], right_on = COT_HOLIDAYS[0], how = 'left')
-                .drop(columns=[COT_HOLIDAYS[0]])
-                .fillna({COT_SAU_KET_HOP[3]: 0, COT_SAU_KET_HOP[4]: 'Ngay thuong'})  #Ngay khong phai ngay le thi dien "Ngay thuong", don hang nao khong co trong bang_items thi tong_tien = 0
-                .sort_values(by=[COT_SAU_KET_HOP[2]], ascending= True)
+                    left_on = BoKetHop.COT_ORDERS[3], right_on = BoKetHop.COT_HOLIDAYS[0], how = 'left')
+                .drop(columns=[BoKetHop.COT_HOLIDAYS[0]])
+                .fillna({BoKetHop.COT_SAU_KET_HOP[3]: 0, BoKetHop.COT_SAU_KET_HOP[4]: 'Ngay thuong'})  #Ngay khong phai ngay le thi dien "Ngay thuong", don hang nao khong co trong bang_items thi tong_tien = 0
+                .sort_values(by=[BoKetHop.COT_SAU_KET_HOP[2]], ascending= True)
                 .reset_index(drop=True))
-        return BoKetHop.giu_lai_cot(ket_qua, *COT_SAU_KET_HOP)
+        return BoKetHop.giu_lai_cot(ket_qua, *BoKetHop.COT_SAU_KET_HOP)
 
 def gop_ba_bang(bang_orders: pd.DataFrame, bang_items: pd.DataFrame, 
                  bang_holidays: pd.DataFrame) -> pd.DataFrame:
@@ -107,9 +134,11 @@ def gop_ba_bang(bang_orders: pd.DataFrame, bang_items: pd.DataFrame,
 
 
 if __name__ == "__main__":
+    cau_hinh_chung = cau_hinh.doc_cau_hinh("cau_hinh.yaml")
+    BoKetHop.cai_dat_cau_hinh(cau_hinh_chung)
     bang_orders = pd.read_csv('data/interim/orders_clean.csv')
     bang_items = pd.read_csv('data/interim/order_items_clean.csv')
-    bang_holidays = pd.read_csv('data/interim/holiday_clean.csv')
+    bang_holidays = pd.read_csv('data/interim/holidays_clean.csv')
     bang = gop_ba_bang(bang_orders, bang_items, bang_holidays)
     print(bang.shape)
     print(bang.iloc[0])
