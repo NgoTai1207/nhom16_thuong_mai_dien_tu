@@ -1,9 +1,10 @@
 import yaml
 from pathlib import Path
 
-class LoiDocCauHinh(Exception):
-    """Ngoai le phat sinh trong qua trinh doc cau hinh"""
-    pass
+try:
+    from olist.ngoai_le import LoiDocCauHinh
+except ImportError:
+    from ngoai_le import LoiDocCauHinh
 
 def doc_cau_hinh(duong_dan: str|Path) -> dict:
     """Doc cau hinh tai duong dan

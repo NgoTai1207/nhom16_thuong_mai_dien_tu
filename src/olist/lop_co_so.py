@@ -59,12 +59,12 @@ class NguonDuLieu(ABC):
         Ngoai le: Khong co.
         """
         if self.dataframe is not None:                          # Kiem tra xem bang da duoc nap du lieu chua
-            trang_thai: int | str = len(self.dataframe)         # Nap roi thi lay tong so dong duoc nap vao
+            so_dong, so_cot = self.dataframe.shape        # Nap roi thi lay tong so dong duoc nap vao
         else:
-            trang_thai = "Chua nap"
+            so_dong, so_cot = "Chua nap", "Chua nap"
         return (
             f"{type(self).__name__}(ten_bang = '{self.ten_bang}', "
-            f"duong_dan = '{self.duong_dan}', so_dong = {trang_thai})"
+            f"duong_dan = '{self.duong_dan}', so_dong = {so_dong}, so_cot = {so_cot})"
         )
 
 
