@@ -1,24 +1,20 @@
-2026-12-05 21:17:50,339 - INFO - ==========Bat dau chuong trinh==========
-2026-12-05 21:17:50,340 - INFO - -----Bat dau qua trinh nap du lieu-----
-2026-12-05 21:17:50,381 - INFO - Nap thanh cong: NguonOrder(ten_bang = 'orders', duong_dan = 'data\raw\olist_orders_dataset.csv', so_dong = 99441, so_cot = 8)
-2026-12-05 21:17:50,418 - INFO - Nap thanh cong: NguonOrderItem(ten_bang = 'items', duong_dan = 'data\raw\olist_order_items_dataset.csv', so_dong = 112650, so_cot = 7)
-2026-12-05 21:17:50,420 - INFO - Nap thanh cong: NguonHoliday(ten_bang = 'holidays', duong_dan = 'data\external\brazil_holiday_2017.csv', so_dong = 41, so_cot = 4)
-2026-12-05 21:17:50,726 - INFO - Nap du lieu thanh cong
-2026-12-05 21:17:50,726 - INFO - -----Bat dau qua trinh lam sach du lieu-----
-2026-12-05 21:17:50,726 - INFO - Kiem tra cac buoc truoc lam_sach thanh cong
-2026-12-05 21:17:51,071 - INFO - Lam sach thanh cong, du lieu orders_sach co 45101 dong va 8 cot
-2026-12-05 21:17:51,231 - INFO - Lam sach thanh cong, du lieu items_sach co 112650 dong va 7 cot
-2026-12-05 21:17:51,241 - INFO - Lam sach thanh cong, du lieu holidays_sach co 29 dong va 4 cot
-2026-12-05 21:17:52,296 - INFO - Lam sach du lieu thanh cong
-2026-12-05 21:17:52,296 - INFO - -----Bat dau qua trinh ket hop du lieu-----
-2026-12-05 21:17:52,296 - INFO - Kiem tra cac buoc truoc ket_hop thanh cong
-2026-12-05 21:17:52,385 - INFO - Ket hop thanh cong, du lieu sau ket hop co 45101 dong va 5 cot
-2026-12-05 21:17:52,562 - INFO - Ket hop du lieu thanh cong
-2026-12-05 21:17:52,562 - INFO - -----Bat dau qua trinh phan tich du lieu-----
-2026-12-05 21:17:52,562 - INFO - Kiem tra cac buoc truoc phan_tich thanh cong
-2026-12-05 21:17:52,795 - INFO - Phan tich du lieu thanh cong
-2026-12-05 21:17:52,795 - INFO - -----Bat dau qua trinh ve bieu do-----
-2026-12-05 21:17:52,795 - INFO - Kiem tra cac buoc truoc bieu_do thanh cong
-2026-12-05 21:17:54,254 - INFO - Ve bieu do thanh cong: [WindowsPath('ket_qua/hinh/bieu_do_1.png'), WindowsPath('ket_qua/hinh/bieu_do_2.png'), WindowsPath('ket_qua/hinh/bieu_do_3.png'), WindowsPath('ket_qua/hinh/bieu_do_4.png')]
-2026-12-05 21:17:54,254 - INFO - Tao bang du lieu thanh cong: [WindowsPath('ket_qua/bang/bang_1.csv'), WindowsPath('ket_qua/bang/bang_2.csv'), WindowsPath('ket_qua/bang/bang_3.csv')]
-2026-12-05 21:17:54,259 - INFO - ==========Ket thuc chuong trinh==========
+2026-12-06 09:08:41,456 - INFO - ==========Bat dau chuong trinh==========
+2026-12-06 09:08:41,457 - INFO - -----Bat dau qua trinh nap du lieu-----
+2026-12-06 09:08:41,500 - INFO - Nap thanh cong: NguonOrder(ten_bang = 'orders', duong_dan = 'data\raw\olist_orders_dataset.csv', so_dong = 99441, so_cot = 8)
+2026-12-06 09:08:41,532 - INFO - Nap thanh cong: NguonOrderItem(ten_bang = 'items', duong_dan = 'data\raw\olist_order_items_dataset.csv', so_dong = 112650, so_cot = 7)
+2026-12-06 09:08:41,535 - INFO - Nap thanh cong: NguonHoliday(ten_bang = 'holidays', duong_dan = 'data\external\brazil_holiday_2017.csv', so_dong = 41, so_cot = 4)
+2026-12-06 09:08:41,845 - INFO - Nap du lieu thanh cong
+2026-12-06 09:08:41,845 - INFO - -----Bat dau qua trinh lam sach du lieu-----
+2026-12-06 09:08:42,275 - INFO - Lam sach thanh cong, du lieu orders_sach co 45101 dong va 8 cot
+2026-12-06 09:08:42,516 - INFO - Lam sach thanh cong, du lieu items_sach co 112650 dong va 7 cot
+2026-12-06 09:08:42,534 - INFO - Lam sach thanh cong, du lieu holidays_sach co 29 dong va 4 cot
+2026-12-06 09:08:43,718 - INFO - Lam sach du lieu thanh cong
+2026-12-06 09:08:43,719 - INFO - -----Bat dau qua trinh ket hop du lieu-----
+2026-12-06 09:08:43,832 - INFO - Ket hop thanh cong, du lieu sau ket hop co 45101 dong va 5 cot
+2026-12-06 09:08:44,206 - INFO - Ket hop du lieu thanh cong
+2026-12-06 09:08:44,207 - INFO - -----Bat dau qua trinh phan tich du lieu-----
+2026-12-06 09:08:44,441 - INFO - Phan tich du lieu thanh cong
+2026-12-06 09:08:44,441 - INFO - -----Bat dau qua trinh ve bieu do-----
+2026-12-06 09:08:46,438 - INFO - Ve bieu do thanh cong: [WindowsPath('ket_qua/hinh/bieu_do_1.png'), WindowsPath('ket_qua/hinh/bieu_do_2.png'), WindowsPath('ket_qua/hinh/bieu_do_3.png'), WindowsPath('ket_qua/hinh/bieu_do_4.png')]
+2026-12-06 09:08:46,438 - INFO - Tao bang du lieu thanh cong: [WindowsPath('ket_qua/bang/bang_1.csv'), WindowsPath('ket_qua/bang/bang_2.csv'), WindowsPath('ket_qua/bang/bang_3.csv')]
+2026-12-06 09:08:46,444 - INFO - ==========Ket thuc chuong trinh==========

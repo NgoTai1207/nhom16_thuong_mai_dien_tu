@@ -5,7 +5,7 @@ import pyarrow
 from pathlib import Path
 import logging
 try:
-    from olist import nap, lam_sach_du_lieu, ket_hop, phan_tich, bieu_do, cau_hinh
+    from . import nap, lam_sach_du_lieu, ket_hop, phan_tich, bieu_do, cau_hinh
 except ImportError:
     import nap, lam_sach_du_lieu, ket_hop, phan_tich, bieu_do, cau_hinh
 
@@ -25,7 +25,7 @@ def tao_logger(duong_dan: str|Path) -> logging:
     logger.setLevel(logging.INFO)
 
     if not logger.handlers:
-        handler = logging.FileHandler(p, encoding= 'utf-8', mode = 'w')
+        handler = logging.FileHandler(p, encoding= 'utf-8', mode = "w")
         formatter = logging.Formatter("%(asctime)s - %(levelname)s - %(message)s")
         handler.setFormatter(formatter)
         logger.addHandler(handler)
@@ -59,14 +59,6 @@ class QuyTrinhPhanTich:
         self.bo_phan_tich = None
         self.bo_bieu_do = None
 
-        self.trang_thai = {
-            cau_hinh["trang_thai_chuong_trinh"][0]: False,
-            cau_hinh["trang_thai_chuong_trinh"][1]: False,
-            cau_hinh["trang_thai_chuong_trinh"][2]: False,
-            cau_hinh["trang_thai_chuong_trinh"][3]: False,
-            cau_hinh["trang_thai_chuong_trinh"][4]: False
-        }
-
         self.duong_dan = {}
 
         self.bat_dau = 0
@@ -92,38 +84,30 @@ class QuyTrinhPhanTich:
             "thoi_gian_chay_giay": 0
         }
 
-    def kiem_tra_buoc_truoc(self, buoc: str):
-        """Kiem tra cac buoc phia truoc da duoc thuc hien hay chua
+    def kiem_tra_dau_vao(self, cac_file: list[str|Path]):
+        """Kiem tra su ton tai cua cac file dau vao truoc khi chay
         
         Tham so:
-            buoc: Buoc ma ta muon kiem tra cac buoc o truoc
+            cac_file: list duong dan toi cac file
 
         Tra ve:
             Khong co
 
         Ngoai le:
-            Buoc ngay truoc chua duoc thuc hien
+            File khong ton tai
         """
-        if buoc == self.cau_hinh["trang_thai_chuong_trinh"][0]:
-            return
-        cac_buoc_truoc = {
-            self.cau_hinh["trang_thai_chuong_trinh"][1]: self.cau_hinh["trang_thai_chuong_trinh"][0],
-            self.cau_hinh["trang_thai_chuong_trinh"][2]: self.cau_hinh["trang_thai_chuong_trinh"][1],
-            self.cau_hinh["trang_thai_chuong_trinh"][3]: self.cau_hinh["trang_thai_chuong_trinh"][2],
-            self.cau_hinh["trang_thai_chuong_trinh"][4]: self.cau_hinh["trang_thai_chuong_trinh"][3],
-        }
-        buoc_truoc = cac_buoc_truoc[buoc]
-        if self.trang_thai[buoc_truoc] is False:
-            loi = f"Khong the thuc hien: {buoc}, do chua thuc hien: {buoc_truoc}"
-            self.ghi_log.error(loi)
-            raise LoiQuyTrinh(loi)
-        self.ghi_log.info(f"Kiem tra cac buoc truoc {buoc} thanh cong")
+        for file in cac_file:
+            p = Path(file)
+            if not p.is_file():
+                loi = f"Khong tim thay {p}, vui long thuc hien giai doan truoc"
+                self.ghi_log.error(loi)
+                raise LoiQuyTrinh(loi)
 
-    def danh_dau(self, buoc: str):
-        """Danh dau trang thai cua buoc
+    def xoa_file_cu(self, cac_file: list[str|Path]):
+        """Xoa cac file du lieu duoc sinh o lan chay truoc
         
         Tham so:
-            buoc: Buoc muon danh dau
+            cac_file: Duong dan toi cac file can xoa
 
         Tra ve:
             Khong co
@@ -131,30 +115,8 @@ class QuyTrinhPhanTich:
         Ngoai le:
             Khong co
         """
-        self.trang_thai[buoc] = True
-
-    def reset_trang_thai(self, buoc: str):
-        """Cap nhat trang thai cua cac buoc chua duoc thuc hien
-        
-        Tham so:
-            buoc: Buoc ma t muon cap nhat trang thai cua cac buoc phia sau
-
-        Tra ve:
-            Khong co
-
-        Ngoai le:
-            Khong co
-        """
-        if buoc == self.cau_hinh["trang_thai_chuong_trinh"][4]:
-            return
-        cac_buoc_sau = {
-            self.cau_hinh["trang_thai_chuong_trinh"][0]: self.cau_hinh["trang_thai_chuong_trinh"][1:5],
-            self.cau_hinh["trang_thai_chuong_trinh"][1]: self.cau_hinh["trang_thai_chuong_trinh"][2:5],
-            self.cau_hinh["trang_thai_chuong_trinh"][2]: self.cau_hinh["trang_thai_chuong_trinh"][3:5],
-            self.cau_hinh["trang_thai_chuong_trinh"][3]: self.cau_hinh["trang_thai_chuong_trinh"][4],
-        }
-        for buoc_sau in cac_buoc_sau[buoc]:
-            self.trang_thai[buoc_sau] = False
+        for file in cac_file:
+            Path(file).unlink(missing_ok = True)
 
     def chay_nap(self, duong_dan_1: str|Path, duong_dan_2: str|Path, 
                  duong_dan_3: str|Path) -> list[pd.DataFrame]:
@@ -179,9 +141,12 @@ class QuyTrinhPhanTich:
             self.ghi_log.error("Khong the nap du lieu do thieu duong dan")
             raise LoiQuyTrinh("Thieu duong dan de thuc hien nap du lieu")
         
-        self.kiem_tra_buoc_truoc(self.cau_hinh["trang_thai_chuong_trinh"][0])
-        self.reset_trang_thai(self.cau_hinh["trang_thai_chuong_trinh"][0])
         self.ghi_log.info("-"*5 + "Bat dau qua trinh nap du lieu" + "-"*5)
+        self.xoa_file_cu([self.cau_hinh["interim"]["clean_orders"],
+                          self.cau_hinh["interim"]["clean_items"],
+                          self.cau_hinh["interim"]["clean_holidays"],
+                          self.cau_hinh["interim"]["merged_data"]])
+        self.kiem_tra_dau_vao(list(self.cau_hinh["duong_dan"].values()))
 
         self.orders = nap.NguonOrder.tao_va_nap(duong_dan_1)
         self.ghi_log.info(f"Nap thanh cong: {repr(self.orders)}")
@@ -194,7 +159,6 @@ class QuyTrinhPhanTich:
         self.items.dataframe.to_parquet(self.cau_hinh["interim"]["raw_items"], index = False)
         self.holidays.dataframe.to_parquet(self.cau_hinh["interim"]["raw_holidays"], index = False)
         
-        self.danh_dau(self.cau_hinh["trang_thai_chuong_trinh"][0])
         self.ghi_log.info("Nap du lieu thanh cong")
         return [self.orders.dataframe, self.items.dataframe, self.holidays.dataframe]
 
@@ -214,13 +178,14 @@ class QuyTrinhPhanTich:
             Chua thuc hien buoc nap
         """
         self.ghi_log.info("-"*5 + "Bat dau qua trinh lam sach du lieu" + "-"*5)
-        self.kiem_tra_buoc_truoc(self.cau_hinh["trang_thai_chuong_trinh"][1])
-        self.reset_trang_thai(self.cau_hinh["trang_thai_chuong_trinh"][1])
 
         if orders is None:
-            orders = pd.read_parquet(self.cau_hinh["interim"]["raw_orders"])
-            items = pd.read_parquet(self.cau_hinh["interim"]["raw_items"])
-            holidays = pd.read_parquet(self.cau_hinh["interim"]["raw_holidays"])
+            cac_file = [self.cau_hinh["interim"]["raw_orders"], self.cau_hinh["interim"]["raw_items"],
+                        self.cau_hinh["interim"]["raw_holidays"]]
+            self.kiem_tra_dau_vao(cac_file)
+            orders = pd.read_parquet(cac_file[0])
+            items = pd.read_parquet(cac_file[1])
+            holidays = pd.read_parquet(cac_file[2])
 
         orders_sach = self.bo_lam_sach.lam_sach(orders)
         self.ghi_log.info(f"Lam sach thanh cong, du lieu orders_sach co {orders_sach.shape[0]} dong va {orders_sach.shape[1]} cot")
@@ -232,12 +197,12 @@ class QuyTrinhPhanTich:
         orders_sach.to_parquet(self.cau_hinh["interim"]["clean_orders"], index = False)
         items_sach.to_parquet(self.cau_hinh["interim"]["clean_items"], index = False)
         holidays_sach.to_parquet(self.cau_hinh["interim"]["clean_holidays"], index = False)
-        self.thong_ke = {"orders": lam_sach_du_lieu.thong_ke_lam_sach(self.orders.dataframe, orders_sach),
-                         "items": lam_sach_du_lieu.thong_ke_lam_sach(self.items.dataframe, items_sach),
-                         "holidays": lam_sach_du_lieu.thong_ke_lam_sach(self.holidays.dataframe, holidays_sach)
+        self.thong_ke = {"orders": lam_sach_du_lieu.thong_ke_lam_sach(orders, orders_sach),
+                         "items": lam_sach_du_lieu.thong_ke_lam_sach(items, items_sach),
+                         "holidays": lam_sach_du_lieu.thong_ke_lam_sach(
+                            holidays, holidays_sach)
                          }
         
-        self.danh_dau(self.cau_hinh["trang_thai_chuong_trinh"][1])
         self.ghi_log.info("Lam sach du lieu thanh cong")
         return orders_sach, items_sach, holidays_sach
 
@@ -257,13 +222,15 @@ class QuyTrinhPhanTich:
             Chua thuc hien buoc lam_sach
         """
         self.ghi_log.info("-"*5 + "Bat dau qua trinh ket hop du lieu" + "-"*5)
-        self.kiem_tra_buoc_truoc(self.cau_hinh["trang_thai_chuong_trinh"][2])
-        self.reset_trang_thai(self.cau_hinh["trang_thai_chuong_trinh"][2])
+
 
         if orders_sach is None:
-            orders_sach = pd.read_parquet(self.cau_hinh["interim"]["clean_orders"])
-            items_sach = pd.read_parquet(self.cau_hinh["interim"]["clean_items"])
-            holidays_sach = pd.read_parquet(self.cau_hinh["interim"]["clean_holidays"])
+            cac_file = [self.cau_hinh["interim"]["clean_orders"], self.cau_hinh["interim"]["clean_items"],
+                        self.cau_hinh["interim"]["clean_holidays"]]
+            self.kiem_tra_dau_vao(cac_file)
+            orders_sach = pd.read_parquet(cac_file[0])
+            items_sach = pd.read_parquet(cac_file[1])
+            holidays_sach = pd.read_parquet(cac_file[2])
 
         self.bo_ket_hop = ket_hop.BoKetHop(orders_sach, items_sach, holidays_sach)
         bang_ket_hop = self.bo_ket_hop.gop_bang()
@@ -272,7 +239,6 @@ class QuyTrinhPhanTich:
         bang_ket_hop.to_parquet(self.cau_hinh["interim"]["merged_data"], index = False)
         bang_ket_hop.to_csv(self.cau_hinh["processed"], index = False)
 
-        self.danh_dau(self.cau_hinh["trang_thai_chuong_trinh"][2])
         self.ghi_log.info("Ket hop du lieu thanh cong")
         return bang_ket_hop
 
@@ -289,15 +255,13 @@ class QuyTrinhPhanTich:
             Chua thuc hien buoc ket_hop
         """
         self.ghi_log.info("-"*5 + "Bat dau qua trinh phan tich du lieu" + "-"*5)
-        self.kiem_tra_buoc_truoc(self.cau_hinh["trang_thai_chuong_trinh"][3])
-        self.reset_trang_thai(self.cau_hinh["trang_thai_chuong_trinh"][3])
-
         if du_lieu_ket_hop is None:
-            du_lieu_ket_hop = pd.read_parquet(self.cau_hinh["interim"]["merged_data"])
+            cac_file = [self.cau_hinh["interim"]["merged_data"]]
+            self.kiem_tra_dau_vao(cac_file)
+            du_lieu_ket_hop = pd.read_parquet(cac_file[0])
         self.bo_phan_tich = phan_tich.BoPhanTich(du_lieu_ket_hop)
         self.ket_qua_phan_tich = self.bo_phan_tich.tra_loi_cau_hoi()
 
-        self.danh_dau(self.cau_hinh["trang_thai_chuong_trinh"][3])
         self.ghi_log.info("Phan tich du lieu thanh cong")
         return self.ket_qua_phan_tich
 
@@ -314,17 +278,16 @@ class QuyTrinhPhanTich:
             Chua thuc hien buoc phan_tich
         """
         self.ghi_log.info("-"*5 + "Bat dau qua trinh ve bieu do" + "-"*5)
-        self.kiem_tra_buoc_truoc(self.cau_hinh["trang_thai_chuong_trinh"][4])
-        self.reset_trang_thai(self.cau_hinh["trang_thai_chuong_trinh"][4])
-
         if du_lieu_ket_hop is None:
-            du_lieu_ket_hop = pd.read_parquet(self.cau_hinh["interim"]["merged_data"])
+            cac_file = [self.cau_hinh["interim"]["merged_data"]]
+            self.kiem_tra_dau_vao(cac_file)
+            du_lieu_ket_hop = pd.read_parquet(cac_file[0])
+
         self.bo_bieu_do = bieu_do.BoBieuDo(du_lieu_ket_hop)
         cac_duong_dan = self.bo_bieu_do.ve_bieu_do_phan_tich(self.cau_hinh["thu_muc_ra"])
         self.duong_dan["hinh"] = cac_duong_dan[0:4]
         self.duong_dan["bang"] = cac_duong_dan[4:]
 
-        self.danh_dau(self.cau_hinh["trang_thai_chuong_trinh"][4])
         self.ghi_log.info(f"Ve bieu do thanh cong: {self.duong_dan['hinh']}")
         self.ghi_log.info(f"Tao bang du lieu thanh cong: {self.duong_dan['bang']}")
         return self.duong_dan
