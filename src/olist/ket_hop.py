@@ -4,9 +4,10 @@ try:
 except ImportError:
     import cau_hinh
 
-class LoiKetHop(Exception):
-    """Ngoai le phat sinh trong qua trinh ket hop cac bang du lieu"""
-    pass
+try:
+    from olist.ngoai_le import LoiKetHop
+except ImportError:
+    from ngoai_le import LoiKetHop
 
 class BoKetHop:
     """Lop BoKetHop dung de xu ly cac cong viec lien quan den gop bang du lieu

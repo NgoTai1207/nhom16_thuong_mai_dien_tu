@@ -7,9 +7,10 @@ try:
 except ImportError:
     import cau_hinh, phan_tich
 
-class LoiVeBieuDo(Exception):
-    """Ngoai le phat sinh trong qua trinh ve bieu do"""
-    pass
+try:
+    from olist.ngoai_le import LoiVeBieuDo
+except ImportError:
+    from ngoai_le import LoiVeBieuDo
 
 class BoBieuDo:
     """Lop BoBieuDo dung de ve cac bieu do cho bo du lieu

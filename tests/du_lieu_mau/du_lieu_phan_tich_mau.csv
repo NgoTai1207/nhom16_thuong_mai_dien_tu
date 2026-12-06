@@ -1,0 +1,19 @@
+ma_don_hang,trang_thai,ngay_dat_hang,tong_tien,ten_ngay_le
+DH01,delivered,2017-01-01,300.0,Confraternizacao Universal
+DH02,canceled,2017-01-01,150.0,Confraternizacao Universal
+DH03,delivered,2017-01-02,100.0,
+DH04,delivered,2017-01-02,100.0,
+DH05,shipped,2017-01-03,250.0,
+DH06,canceled,2017-01-03,80.0,
+DH07,delivered,2017-02-28,400.0,Carnaval
+DH08,delivered,2017-02-28,200.0,Carnaval
+DH09,delivered,2017-02-28,300.0,Carnaval
+DH10,unavailable,2017-02-28,120.0,Carnaval
+DH11,delivered,2017-02-10,150.0,
+DH12,canceled,2017-02-10,500.0,
+DH13,delivered,2017-02-15,250.0,
+DH14,delivered,2017-02-15,300.0,
+DH15,canceled,2017-02-15,100.0,
+DH16,shipped,2017-02-15,90.0,
+DH17,canceled,2017-02-15,70.0,
+DH18,unavailable,2017-02-15,60.0,

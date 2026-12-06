@@ -10,10 +10,10 @@ try:
     from lop_co_so import NguonDuLieu
 except ImportError:
     from olist.lop_co_so import NguonDuLieu
-
-class LoiNapDuLieu(Exception):
-    """Ngoai le tu dinh nghia cho cac loi trong qua trinh nap du lieu."""
-    pass
+try:
+    from olist.ngoai_le import LoiNapDuLieu
+except ImportError:
+    from ngoai_le import LoiNapDuLieu
 
 def kiem_tra_tep_csv(duong_dan: Path | str) -> None:
     """Kiem tra tep ton tai, dung dinh dang CSV va khong bi rong.
