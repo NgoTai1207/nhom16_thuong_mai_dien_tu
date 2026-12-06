@@ -525,11 +525,11 @@ if __name__ == "__main__":
     print(holiday_sach)
     print("Thong ke:", thong_ke_lam_sach(mau_holiday, holiday_sach))
 
-    du_lieu_orders = nap.nap_du_lieu(cau_hinh_chung["duong_dan"]["data_orders"])
+    """du_lieu_orders = nap.nap_du_lieu(cau_hinh_chung["duong_dan"]["data_orders"])
     lam_sach(du_lieu_orders).to_csv("data/interim/orders_clean.csv", index = False)
     du_lieu_items = nap.nap_du_lieu(cau_hinh_chung["duong_dan"]["data_items"])
     lam_sach(du_lieu_items).to_csv("data/interim/order_items_clean.csv", index = False)
     du_lieu_holidays = nap.nap_du_lieu(cau_hinh_chung["duong_dan"]["data_holidays"])
-    lam_sach(du_lieu_holidays).to_csv("data/interim/holidays_clean.csv",index = False)
+    lam_sach(du_lieu_holidays).to_csv("data/interim/holidays_clean.csv",index = False)"""
 
 
