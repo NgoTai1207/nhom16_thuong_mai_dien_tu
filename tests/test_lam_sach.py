@@ -62,3 +62,34 @@ def test_lam_sach_cot_toan_gia_tri_thieu() -> None:
     mau["gia_tien"] = None
     with pytest.raises(DuLieuKhongHopLeError):
         lam_sach(mau)
+
+def test_thong_ke_lam_sach_chinh_xac() -> None:
+    """Ham 5: kiem tra thong_ke_lam_sach tra ve dung 4 khoa so nguyen va bat bang rong."""
+    truoc = pd.read_csv(THU_MUC_MAU / "mau_holiday.csv")
+    sau = lam_sach(truoc)
+    ket_qua_tk = thong_ke_lam_sach(truoc, sau)
+
+    assert set(ket_qua_tk.keys()) == {
+        "gia_tri_thieu",
+        "ban_ghi_trung",
+        "kieu_sai",
+        "danh_muc_chuan_hoa",
+    }
+    assert all(isinstance(gia_tri, int) for gia_tri in ket_qua_tk.values())
+
+    with pytest.raises(LoiLamSach):
+        thong_ke_lam_sach(pd.DataFrame(), pd.DataFrame())
+
+
+def test_thong_ke_lam_sach_so_lieu_tinh_tay() -> None:
+    """Ham 6 (kiem thu bat bien): doc mau_holiday.csv va doi chieu so tinh tay."""
+    truoc = pd.read_csv(THU_MUC_MAU / "mau_holiday.csv")
+    sau = lam_sach(truoc)
+    ket_qua_tk = thong_ke_lam_sach(truoc, sau)
+
+    assert ket_qua_tk == {
+        "gia_tri_thieu": 5,
+        "ban_ghi_trung": 1,
+        "kieu_sai": 6,
+        "danh_muc_chuan_hoa": 14,
+    }
