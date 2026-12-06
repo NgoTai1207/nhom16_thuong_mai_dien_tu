@@ -1,4 +1,15 @@
-#
+
+
+Từ điển dữ liệu mô tả các bảng dữ liệu trong dự án, ý nghĩa từng cột theo cấu hình trong cau_hinh.yaml và các quy tắc kiểm tra rồi làm sạch dữ liệu.
+
+## Tổng quan các nguồn dữ liệu
+
+| Tên bảng trong dự án | Nguồn dữ liệu | Khóa / Cột nhận diện chính | Mục đích sử dụng |
+| --- | --- | --- | --- |
+| orders | Dữ liệu đơn hàng (data/raw) | ma_don_hang | Theo dõi vòng đời, trạng thái và các mốc thời gian của đơn hàng |
+| order_items | Dữ liệu chi tiết sản phẩm trong đơn (data/raw) | ma_don_hang, thu_tu_san_pham | Tính giá trị sản phẩm, phí vận chuyển, nhà bán và hạn giao |
+| holidays | Dữ liệu ngày lễ (data/external) | ngay | Nhận diện ngày lễ để đối chiếu với thời điểm đặt hoặc giao hàng |
+
 
 ##  Chi tiết các cột theo từng bảng
 
@@ -34,7 +45,7 @@
 | ngay | Ngày (datetime / date) | Ngày diễn ra ngày lễ | Cần loại bỏ dòng trống hoàn toàn, xử lý dòng trùng và chuẩn hóa ngày (ghép năm nếu thiếu) |
 | loai_ngay_le | Chuỗi (object / str) | Phân loại ngày lễ | Chuẩn hóa về chữ thường và loại bỏ khoảng trắng thừa |
 
----
+
 
 ##  Quy tắc kiểm tra và làm sạch chung
 
