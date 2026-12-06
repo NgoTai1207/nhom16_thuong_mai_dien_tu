@@ -113,3 +113,27 @@ def test_tra_loi_cau_hoi_cot_toan_gia_tri_thieu() -> None:
     df_toan_nan["tong_tien"] = float("nan")
     with pytest.raises(LoiPhanTich):
         tra_loi_cau_hoi(df_toan_nan)
+
+def test_tong_hop_sai_dinh_dang_ngay() -> None:
+    """Kiem tra phat sinh LoiPhanTich khi cot ngay_dat_hang chua gia tri ngay khong hop le."""
+    df_sai_ngay = _doc_du_lieu_mau()
+    df_sai_ngay.loc[0, "ngay_dat_hang"] = "2017-99-99"
+    with pytest.raises(LoiPhanTich):
+        tong_hop(df_sai_ngay, theo=["loai_ngay"])
+
+
+def test_tong_hop_cot_gom_nhom_khong_hop_le() -> None:
+    """Kiem tra phat sinh LoiPhanTich khi cot gom nhom bi trung lap hoac khong ton tai."""
+    df = _doc_du_lieu_mau()
+    with pytest.raises(LoiPhanTich):
+        tong_hop(df, theo=["thang", "thang"])
+    with pytest.raises(LoiPhanTich):
+        tong_hop(df, theo=["cot_khong_ton_tai"])
+
+
+def test_tra_loi_cau_hoi_thieu_nhom_so_sanh() -> None:
+    """Kiem tra phat sinh LoiPhanTich khi du lieu chi co ngay thuong, thieu ngay le de so sanh."""
+    df_chi_ngay_thuong = _doc_du_lieu_mau()
+    df_chi_ngay_thuong["ten_ngay_le"] = ""
+    with pytest.raises(LoiPhanTich):
+        tra_loi_cau_hoi(df_chi_ngay_thuong)
