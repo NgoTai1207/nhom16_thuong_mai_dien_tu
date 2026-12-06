@@ -9,6 +9,11 @@ try:
 except ImportError:
     import nap, lam_sach_du_lieu, ket_hop, phan_tich, bieu_do, cau_hinh
 
+try:
+    from olist.ngoai_le import LoiQuyTrinh
+except ImportError:
+    from ngoai_le import LoiQuyTrinh
+
 def tao_logger(duong_dan: str|Path) -> logging:
     """Tao logger de ghi file log
     
@@ -32,9 +37,6 @@ def tao_logger(duong_dan: str|Path) -> logging:
 
     return logger
 
-
-class LoiQuyTrinh(Exception):
-    """Ngoai le phat sinh trong luc dieu phoi chuong trinh"""
 
 class QuyTrinhPhanTich:
     """Lop chiu trach nhiem dieu phoi hoat dong cua toan bo chuong trinh"""

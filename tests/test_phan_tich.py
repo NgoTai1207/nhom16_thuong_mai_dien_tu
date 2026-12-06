@@ -4,10 +4,11 @@ import pandas as pd
 import pytest
 
 from olist.ngoai_le import LoiPhanTich, NgoaiLe
-from olist.phan_tich import tong_hop, tra_loi_cau_hoi
+from olist.phan_tich import tong_hop, tra_loi_cau_hoi, BoPhanTich
+from olist.cau_hinh import doc_cau_hinh
 
 DUONG_DAN_MAU = Path(__file__).resolve().parent / "du_lieu_mau" / "du_lieu_phan_tich_mau.csv"
-
+BoPhanTich.cai_dat_cau_hinh(doc_cau_hinh("cau_hinh.yaml"))
 
 def _doc_du_lieu_mau() -> pd.DataFrame:
     """Doc tep du lieu mau phuc vu kiem thu phan tich."""
