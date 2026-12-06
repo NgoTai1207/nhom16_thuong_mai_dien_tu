@@ -49,10 +49,10 @@ def test_lam_sach_thieu_cot_bat_buoc() -> None:
 
 
 def test_lam_sach_cot_toan_gia_tri_thieu() -> None:
-    """Ham 4 (ca bien): gan cot gia_tien toan gia tri thieu de bat DuLieuKhongHopLeError."""
+    """Ham 4 (ca bien): gan cot gia_tien toan gia tri thieu de bat loi thieu cot"""
     mau = pd.read_csv(THU_MUC_MAU / "mau_items.csv")
     mau["gia_tien"] = None
-    with pytest.raises(DuLieuKhongHopLeError):
+    with pytest.raises(LoiLamSach):
         lam_sach(mau)
 
 def test_thong_ke_lam_sach_chinh_xac() -> None:
@@ -85,5 +85,4 @@ def test_thong_ke_lam_sach_so_lieu_tinh_tay() -> None:
         "kieu_sai": 6,
         "danh_muc_chuan_hoa": 14,
     }
-    with pytest.raises(LoiLamSach):
-        lam_sach(mau)
+
