@@ -11,9 +11,10 @@ try:
 except ImportError:
     from olist.lop_co_so import NguonDuLieu
 
-class LoiNapDuLieu(Exception):
-    """Ngoai le tu dinh nghia cho cac loi trong qua trinh nap du lieu."""
-    pass
+try:
+    from olist.ngoai_le import LoiNapDuLieu
+except ImportError:
+    from ngoai_le import LoiNapDuLieu
 
 def kiem_tra_tep_csv(duong_dan: Path | str) -> None:
     """Kiem tra tep ton tai, dung dinh dang CSV va khong bi rong.
@@ -195,7 +196,7 @@ class NguonOrderItem(NguonDuLieu):
         }
 
     def __init__(self, duong_dan: Path | str) -> None:
-        """Khoi tao doi tuong nguon du lieu cho bang order_items.
+        """Khoi tao doi tuong nguon du lieu cho bang items.
 
         Tham so:
             duong_dan: Duong dan toi tep olist_order_items_dataset.csv.
@@ -206,13 +207,13 @@ class NguonOrderItem(NguonDuLieu):
         Ngoai le: 
             Khong co.
         """
-        super().__init__(duong_dan, ten_bang = "order_items")
+        super().__init__(duong_dan, ten_bang = "items")
 
     def nap(self) -> pd.DataFrame:
-        """Nap du lieu bang order_items va doi ten cot sang tieng Viet.
+        """Nap du lieu bang items va doi ten cot sang tieng Viet.
 
         Tham so: Khong co.
-        Tra ve: Bang pd.DataFrame cua order_items da chuan hoa ten cot tieng Viet.
+        Tra ve: Bang pd.DataFrame cua items da chuan hoa ten cot tieng Viet.
         Ngoai le: LoiNapDuLieu neu tep khong hop le hoac thieu cot bat buoc.
         """
         df_tho = doc_csv_tho(self.duong_dan)                                # Doc tep CSV tho

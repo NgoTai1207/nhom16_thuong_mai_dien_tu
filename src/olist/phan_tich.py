@@ -1,14 +1,16 @@
 from __future__ import annotations
 
+from pathlib import Path
+
 import pandas as pd
 
 try:
-    from . import cau_hinh
+    from olist.cau_hinh import doc_cau_hinh
+    from olist.ngoai_le import LoiPhanTich
 except ImportError:
-    import cau_hinh
+    from cau_hinh import doc_cau_hinh
+    from ngoai_le import LoiPhanTich
 
-class LoiPhanTich(Exception):
-    """Ngoai le phat sinh khi du lieu dau vao cho phan tich khong hop le."""
 
 
 class BoPhanTich:
@@ -17,27 +19,30 @@ class BoPhanTich:
     Thuoc tinh:
         _df: bang du lieu don hang da lam sach va bo sung cot phu tro.
     """
-    cau_hinh = None
+
     COT_BAT_BUOC = None
-    TRANG_THAI = None
+    TRANG_THAI_DOANH_THU = None
 
     @classmethod
-    def cai_dat_cau_hinh(cls, cau_hinh: dict) -> None:
-        """Cap nhat cau hinh chung cua lop BoPhanTich
-        
+    def cai_dat_cau_hinh(cls, cau_hinh: dict | None) -> None:
+        """Cap nhat cau hinh chung cua lop BoPhanTich.
+
         Tham so:
-            cau_hinh: Cau hinh cua do an
+            cau_hinh: tu dien cau hinh cua do an.
 
         Tra ve:
-            Khong co
+            None.
 
         Ngoai le:
-            Khong co
+            Khong co.
         """
-        cls.cau_hinh = cau_hinh
-        cls.COT_BAT_BUOC = cau_hinh["cac_cot_sau_ket_hop"]
-        cls.TRANG_THAI = cau_hinh["trang_thai_doanh_thu"]
-        
+        if not cau_hinh:
+            return
+        if "cac_cot_sau_ket_hop" in cau_hinh:
+            cls.COT_BAT_BUOC = cau_hinh["cac_cot_sau_ket_hop"]
+        if "trang_thai_doanh_thu" in cau_hinh:
+            cls.TRANG_THAI_DOANH_THU = cau_hinh["trang_thai_doanh_thu"]
+
     def __init__(self, df: pd.DataFrame) -> None:
         """Khoi tao doi tuong phan tich tu bang du lieu da lam sach.
 
@@ -67,10 +72,10 @@ class BoPhanTich:
         """
         if not isinstance(df, pd.DataFrame) or df.empty:
             raise LoiPhanTich("Bang du lieu phan tich khong duoc rong.")
-        thieu = [cot for cot in BoPhanTich.COT_BAT_BUOC if cot not in df.columns]
+        thieu = [cot for cot in self.COT_BAT_BUOC if cot not in df.columns]
         if thieu:
             raise LoiPhanTich(f"Thieu cot bat buoc: {', '.join(thieu)}.")
-        cot_rong = [cot for cot in BoPhanTich.COT_BAT_BUOC if df[cot].isna().all()]
+        cot_rong = [cot for cot in self.COT_BAT_BUOC if df[cot].isna().all()]
         if cot_rong:
             raise LoiPhanTich(f"Cot toan gia tri thieu: {', '.join(cot_rong)}.")
 
@@ -84,12 +89,12 @@ class BoPhanTich:
             Bang du lieu moi co them cot ngay, thang va loai_ngay.
         """
         ban_sao = df.copy()
-        thoi_gian = pd.to_datetime(ban_sao[BoPhanTich.COT_BAT_BUOC[2]], format="ISO8601", errors="coerce")
+        thoi_gian = pd.to_datetime(ban_sao[self.COT_BAT_BUOC[2]], format="ISO8601", errors="coerce")
         if thoi_gian.isna().any():
             raise LoiPhanTich("Cot ngay_dat_hang chua gia tri ngay khong hop le.")
         ban_sao["ngay"] = thoi_gian.dt.date
         ban_sao["thang"] = thoi_gian.dt.month
-        chuoi_le = ban_sao[BoPhanTich.COT_BAT_BUOC[4]].fillna("").astype(str).str.strip()
+        chuoi_le = ban_sao[self.COT_BAT_BUOC[4]].fillna("").astype(str).str.strip()
         la_ngay_thuong = chuoi_le.isin(["", "Ngay thuong", "-"])
         ban_sao["loai_ngay"] = la_ngay_thuong.map({True: "Ngay thuong", False: "Ngay le"})
         return ban_sao
@@ -190,12 +195,13 @@ class BoPhanTich:
         """
         self._kiem_tra_cot_gom_nhom(theo)
         chung = self._df.groupby(theo, as_index=False, dropna=False).agg(
-            so_ngay=("ngay", "nunique"), so_don_hang=(BoPhanTich.COT_BAT_BUOC[0], "nunique")
+            so_ngay=("ngay", "nunique"),
+            so_don_hang=(self.COT_BAT_BUOC[0], "nunique"),
         )
-        don_giao = self._df[self._df[BoPhanTich.COT_BAT_BUOC[1]] == BoPhanTich.TRANG_THAI]
+        don_giao = self._df[self._df[self.COT_BAT_BUOC[1]] == self.TRANG_THAI_DOANH_THU]
         giao = don_giao.groupby(theo, as_index=False, dropna=False).agg(
-            so_don_thanh_cong=(BoPhanTich.COT_BAT_BUOC[0], "nunique"), 
-            doanh_thu=(BoPhanTich.COT_BAT_BUOC[3], "sum")
+            so_don_thanh_cong=(self.COT_BAT_BUOC[0], "nunique"),
+            doanh_thu=(self.COT_BAT_BUOC[3], "sum"),
         )
         kq = pd.merge(chung, giao, on=theo, how="left")
         kq["so_don_thanh_cong"] = kq["so_don_thanh_cong"].fillna(0).astype(int)
@@ -234,9 +240,9 @@ class BoPhanTich:
             Tu dien chua tong_don_hang, tong_doanh_thu, so_ngay,
             don_trung_binh_ngay va doanh_thu_trung_binh_ngay.
         """
-        don_giao = self._df[self._df[BoPhanTich.COT_BAT_BUOC[1]] == BoPhanTich.TRANG_THAI]
-        tong_don = int(self._df[BoPhanTich.COT_BAT_BUOC[0]].nunique())
-        tong_doanh_thu = float(don_giao[BoPhanTich.COT_BAT_BUOC[3]].sum())
+        don_giao = self._df[self._df[self.COT_BAT_BUOC[1]] == self.TRANG_THAI_DOANH_THU]
+        tong_don = int(self._df[self.COT_BAT_BUOC[0]].nunique())
+        tong_doanh_thu = float(don_giao[self.COT_BAT_BUOC[3]].sum())
         so_ngay = self.so_ngay_quan_sat
         return {
             "tong_don_hang": tong_don,
@@ -375,7 +381,7 @@ if __name__ == "__main__":
             "Carnival Friday",
         ],
     })
-    cau_hinh_chung = cau_hinh.doc_cau_hinh("cau_hinh.yaml")
+    cau_hinh_chung = doc_cau_hinh("cau_hinh.yaml")
     BoPhanTich.cai_dat_cau_hinh(cau_hinh_chung)
     print("1. KIEM THU HAM TONG_HOP")
     bang = tong_hop(du_lieu_mau, ["thang", "loai_ngay"])

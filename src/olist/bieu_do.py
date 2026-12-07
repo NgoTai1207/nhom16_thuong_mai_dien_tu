@@ -7,9 +7,10 @@ try:
 except ImportError:
     import cau_hinh, phan_tich
 
-class LoiVeBieuDo(Exception):
-    """Ngoai le phat sinh trong qua trinh ve bieu do"""
-    pass
+try:
+    from olist.ngoai_le import LoiVeBieuDo
+except ImportError:
+    from ngoai_le import LoiVeBieuDo
 
 class BoBieuDo:
     """Lop BoBieuDo dung de ve cac bieu do cho bo du lieu
@@ -17,7 +18,8 @@ class BoBieuDo:
     Thuoc tinh:
         Doi tuong cua lop BoPhanTich
     """
-    so_lan_goi = 0
+    so_lan_ve_bieu_do = 0
+    so_lan_ve_bang = 0
     cau_hinh = None
     COT_SAU_KET_HOP = None
     NGAY_THUONG = None
@@ -72,11 +74,34 @@ class BoBieuDo:
         """
         if thu_muc_ra == "" or thu_muc_ra is None:
             raise LoiVeBieuDo("Thieu thu muc xuat bieu do")
-        p = Path(thu_muc_ra)
-        duong_dan = p/f"bieu_do_{BoBieuDo.so_lan_goi}.png"
+        p = Path(thu_muc_ra)/"hinh"
+        duong_dan = p/f"bieu_do_{BoBieuDo.so_lan_ve_bieu_do}.png"
         p.mkdir(parents= True, exist_ok= True)
         fig.savefig(duong_dan, dpi= 300)
         plt.close(fig)
+        return Path(duong_dan)
+
+    @staticmethod
+    def xuat_bang(bang: pd.DataFrame, thu_muc_ra: str|Path) -> Path:
+        """Xuat bang du lieu vao thu_muc_ra
+            
+        Tham so:
+            bang: Bang du lieu
+            thu_muc_ra: Noi luu bang du lieu sau khi chay lenh
+    
+        Tra ve:
+            Duong dan chi toi noi luu bang
+    
+        Ngoai le:
+            Thieu thu muc xuat bang
+        """
+        if thu_muc_ra == "" or thu_muc_ra is None:
+            raise LoiVeBieuDo("Thieu thu muc xuat bang")
+        BoBieuDo.so_lan_ve_bang += 1
+        p = Path(thu_muc_ra)/"bang"
+        duong_dan = p/f"bang_{BoBieuDo.so_lan_ve_bang}.csv"
+        p.mkdir(parents= True, exist_ok= True)
+        bang.to_csv(duong_dan, encoding = "utf-8-sig", index = False)
         return Path(duong_dan)
 
     @staticmethod
@@ -100,7 +125,7 @@ class BoBieuDo:
             raise LoiVeBieuDo("Thieu du lieu bat buoc")
         if thu_muc_ra == "" or thu_muc_ra is None:
             raise LoiVeBieuDo("Thieu thu muc xuat bieu do")
-        BoBieuDo.so_lan_goi += 1 #Dem so lan goi cac ham ve bieu do
+        BoBieuDo.so_lan_ve_bieu_do += 1 #Dem so lan goi cac ham ve bieu do
         fig, ax = plt.subplots()
         width = 0.4
         ax.bar(du_lieu_x, du_lieu_y, width= width, label= tuy_chon["bieu_do"])
@@ -120,6 +145,7 @@ class BoBieuDo:
         Tham so:
             du_lieu_x: Series chua du lieu o truc x
             du_lieu_y1: Series chua du lieu o truc y, danh cho cot 1
+            du_lieu_y2: Series chua du lieu o truc y, danh cho cot 2
             thu_muc_ra: Noi luu hinh bieu do sau khi chay lenh
             **tuy_chon: Thong so de ve bieu do, goi tu cau_hinh.yaml
         
@@ -134,7 +160,7 @@ class BoBieuDo:
             raise LoiVeBieuDo("Thieu du lieu bat buoc")
         if thu_muc_ra == "" or thu_muc_ra is None:
             raise LoiVeBieuDo("Thieu thu muc xuat bieu do")
-        BoBieuDo.so_lan_goi += 1
+        BoBieuDo.so_lan_ve_bieu_do += 1
         fig, ax = plt.subplots()
         width = 0.35
         ax.bar([i - width/2 for i in du_lieu_x], du_lieu_y1, label = tuy_chon["bieu_do_1"], width = width)
@@ -148,90 +174,93 @@ class BoBieuDo:
         ax.legend(loc= tuy_chon["vi_tri_chu_thich"])
         return BoBieuDo.xuat_hinh(fig, thu_muc_ra)
 
-    def ve_bieu_do_cau_2(self, thu_muc_ra: str|Path) -> Path:
+    def ve_bieu_do_cau_2(self, thu_muc_ra: str|Path) -> list[Path]:
         """Ve bieu do so don hang trung binh theo tung thang giua ngay le va ngay thuong
         
         Tham so:
-            thu_muc_ra: Noi luu hinh bieu do sau khi chay lenh
+            thu_muc_ra: Noi luu hinh bieu do va bang sau khi chay lenh
 
         Tra ve: 
-            Duong dan chi toi noi luu hinh anh bieu do
+            List duong dan toi noi luu bieu do va bang
         
         Ngoai le:
             Khong co
         """
         bang = self.du_lieu.tra_loi_cau_2()
-        duong_dan = BoBieuDo.bieu_do_cot_nhom(bang["thang"], bang["don_trung_binh_ngay_le"], 
+        duong_dan_hinh = BoBieuDo.bieu_do_cot_nhom(bang["thang"], bang["don_trung_binh_ngay_le"], 
                                 bang["don_trung_binh_ngay_thuong"], thu_muc_ra, 
                                 **BoBieuDo.BIEU_DO_DON_HANG_TB)
-        return duong_dan
+        duong_dan_bang = BoBieuDo.xuat_bang(bang, thu_muc_ra)
+        return [duong_dan_hinh, duong_dan_bang]
 
-    def ve_bieu_do_cau_3(self, thu_muc_ra: str|Path) -> Path:
+    def ve_bieu_do_cau_3(self, thu_muc_ra: str|Path) -> list[Path]:
         """Ve bieu do doanh thu trung binh theo tung thang giua ngay le va ngay thuong
         
         Tham so:
-            thu_muc_ra: Noi luu hinh bieu do sau khi chay lenh
+            thu_muc_ra: Noi luu hinh bieu do va bang sau khi chay lenh
 
         Tra ve: 
-            Duong dan chi toi noi luu hinh anh bieu do
+            List duong dan toi noi luu bieu do va bang
         
         Ngoai le:
             Khong co
         """
         bang = self.du_lieu.tra_loi_cau_3()
-        duong_dan = BoBieuDo.bieu_do_cot_nhom(bang["thang"], bang["doanh_thu_trung_binh_ngay_le"], 
+        duong_dan_hinh = BoBieuDo.bieu_do_cot_nhom(bang["thang"], bang["doanh_thu_trung_binh_ngay_le"], 
                                 bang["doanh_thu_trung_binh_ngay_thuong"], thu_muc_ra, 
                                 **BoBieuDo.BIEU_DO_DOANH_THU_TB)
-        return duong_dan
+        duong_dan_bang = BoBieuDo.xuat_bang(bang, thu_muc_ra)
+        return [duong_dan_hinh, duong_dan_bang]
 
     def ve_bieu_do_cau_4(self, thu_muc_ra: str|Path) -> list[Path]:
         """Ve bieu do so don hang va doanh thu trung binh cua ngay le 
         va ngay thuong trong nam
         
         Tham so:
-            thu_muc_ra: Noi luu hinh bieu do sau khi chay lenh
+            thu_muc_ra: Noi luu hinh bieu do va bang sau khi chay lenh
 
         Tra ve: 
-            Danh sach gom 2 duong dan chi toi noi luu hinh anh bieu do
+            List duong dan toi noi luu hai bieu do va mot bang
         
         Ngoai le:
             Khong co
         """
         bang = self.du_lieu.tra_loi_cau_4()
         bang["bang_so_sanh"]["loai_ngay"] = BoBieuDo.LOAI_NGAY
-        duong_dan_1 = self.bieu_do_cot(bang["bang_so_sanh"]["loai_ngay"], bang["bang_so_sanh"]["don_trung_binh_ngay"], 
+        duong_dan_hinh_1 = self.bieu_do_cot(bang["bang_so_sanh"]["loai_ngay"], bang["bang_so_sanh"]["don_trung_binh_ngay"], 
                                        thu_muc_ra, **BoBieuDo.BIEU_DO_DON_HANG_TB_NAM)
-        duong_dan_2 = self.bieu_do_cot(bang["bang_so_sanh"]["loai_ngay"], bang["bang_so_sanh"]["doanh_thu_trung_binh_ngay"], 
+        duong_dan_hinh_2 = self.bieu_do_cot(bang["bang_so_sanh"]["loai_ngay"], bang["bang_so_sanh"]["doanh_thu_trung_binh_ngay"], 
                                        thu_muc_ra, **BoBieuDo.BIEU_DO_DOANH_THU_TB_NAM)
-        return [duong_dan_1, duong_dan_2]
+        duong_dan_bang = BoBieuDo.xuat_bang(bang["bang_so_sanh"], thu_muc_ra)
+        return [duong_dan_hinh_1, duong_dan_hinh_2, duong_dan_bang]
 
     def ve_bieu_do_phan_tich(self, thu_muc_ra: str | Path)-> list[Path]:
         """Ve 4 bieu do cho cac cau hoi phan tich du lieu
         
         Tham so:
-            thu_muc_ra: Noi luu hinh bieu do sau khi chay lenh
+            thu_muc_ra: Noi luu hinh bieu do va bang sau khi chay lenh
         
         Tra ve:
-            List cac duong dan tuong ung voi tung bieu do
+            List cac duong dan tuong ung voi tung bieu do va bang du lieu
             
         Ngoai le:
             Khong co
         """
-        duong_dan_1 = self.ve_bieu_do_cau_2(thu_muc_ra)
-        duong_dan_2 = self.ve_bieu_do_cau_3(thu_muc_ra)
-        duong_dan_3, duong_dan_4 = self.ve_bieu_do_cau_4(thu_muc_ra)
-        return [duong_dan_1, duong_dan_2, duong_dan_3, duong_dan_4]
+        hinh_1, bang_1 = self.ve_bieu_do_cau_2(thu_muc_ra)
+        hinh_2, bang_2 = self.ve_bieu_do_cau_3(thu_muc_ra)
+        hinh_3, hinh_4, bang_3 = self.ve_bieu_do_cau_4(thu_muc_ra)
+        return [hinh_1, hinh_2, hinh_3, hinh_4, bang_1, bang_2, bang_3]
 
 
 def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
-    """Ve 4 bieu do theo cac cau hoi phan tich tu du lieu da lam sach va ket hop
+    """Ve 4 bieu do va ba bang du lieu theo cac cau hoi phan tich
 
     Tham so:
         df: DataFrame sau khi lam sach va ket hop
-        thu_muc_ra: Noi luu hinh bieu do sau khi chay lenh
+        thu_muc_ra: Noi luu hinh bieu do va bang sau khi chay lenh
 
     Tra ve:
-        List cac duong dan tuong ung voi tung bieu do
+        List cac duong dan tuong ung voi tung bieu do va bang du lieu
     
     Ngoai le:
         Thieu du lieu bat buoc
