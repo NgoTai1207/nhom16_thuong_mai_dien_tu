@@ -21,7 +21,7 @@ BoLamSach.cai_dat_cau_hinh(doc_cau_hinh(DUONG_DAN_CAU_HINH))
 
 def test_lam_sach_du_lieu_hop_le() -> None:
     """Ham 1: doc mau_orders.csv va mau_items.csv, kiem tra lam sach va khong sua bang goc."""
-    don = pd.read_csv(THU_MUC_MAU / "mau_orders.csv")
+    don = pd.read_csv(THU_MUC_MAU / "lam_sach_orders_mau.csv")
     ban_sao_don = don.copy()
     kq_don = lam_sach(don)
 
@@ -29,7 +29,7 @@ def test_lam_sach_du_lieu_hop_le() -> None:
     assert kq_don["ma_don_hang"].tolist() == ["o1", "o3", "o4"]
     assert kq_don["trang_thai"].tolist() == ["delivered", "shipped", "canceled"]
 
-    san_pham = pd.read_csv(THU_MUC_MAU / "mau_items.csv")
+    san_pham = pd.read_csv(THU_MUC_MAU / "lam_sach_items_mau.csv")
     kq_sp = lam_sach(san_pham)
     assert kq_sp["ma_don_hang"].tolist() == ["a1", "a2", "a4", "a6"]
     assert kq_sp["phi_van_chuyen"].tolist() == [2.0, 3.5, 0.0, 0.0]
@@ -43,21 +43,21 @@ def test_lam_sach_bang_rong() -> None:
 
 def test_lam_sach_thieu_cot_bat_buoc() -> None:
     """Ham 3 (ca bien): doc mau_items.csv, bo bot 1 cot bat buoc de bat ThieuCotError."""
-    mau = pd.read_csv(THU_MUC_MAU / "mau_items.csv")
+    mau = pd.read_csv(THU_MUC_MAU / "lam_sach_items_mau.csv")
     with pytest.raises(LoiLamSach):
         lam_sach(mau.drop(columns=["phi_van_chuyen"]))
 
 
 def test_lam_sach_cot_toan_gia_tri_thieu() -> None:
     """Ham 4 (ca bien): gan cot gia_tien toan gia tri thieu de bat loi thieu cot"""
-    mau = pd.read_csv(THU_MUC_MAU / "mau_items.csv")
+    mau = pd.read_csv(THU_MUC_MAU / "lam_sach_items_mau.csv")
     mau["gia_tien"] = None
     with pytest.raises(LoiLamSach):
         lam_sach(mau)
 
 def test_thong_ke_lam_sach_chinh_xac() -> None:
     """Ham 5: kiem tra thong_ke_lam_sach tra ve dung 4 khoa so nguyen va bat bang rong."""
-    truoc = pd.read_csv(THU_MUC_MAU / "mau_holiday.csv")
+    truoc = pd.read_csv(THU_MUC_MAU / "lam_sach_holiday_mau.csv")
     sau = lam_sach(truoc)
     ket_qua_tk = thong_ke_lam_sach(truoc, sau)
 
@@ -74,8 +74,8 @@ def test_thong_ke_lam_sach_chinh_xac() -> None:
 
 
 def test_thong_ke_lam_sach_so_lieu_tinh_tay() -> None:
-    """Ham 6 (kiem thu bat bien): doc mau_holiday.csv va doi chieu so tinh tay."""
-    truoc = pd.read_csv(THU_MUC_MAU / "mau_holiday.csv")
+    """Ham 6 (kiem thu bat bien): doc lam_sach_holiday_mau.csv va doi chieu so tinh tay."""
+    truoc = pd.read_csv(THU_MUC_MAU / "lam_sach_holiday_mau.csv")
     sau = lam_sach(truoc)
     ket_qua_tk = thong_ke_lam_sach(truoc, sau)
 

@@ -189,11 +189,11 @@ class QuyTrinhPhanTich:
             items = pd.read_parquet(cac_file[1])
             holidays = pd.read_parquet(cac_file[2])
 
-        orders_sach = self.bo_lam_sach.lam_sach(orders)
+        orders_sach = self.bo_lam_sach(orders)
         self.ghi_log.info(f"Lam sach thanh cong, du lieu orders_sach co {orders_sach.shape[0]} dong va {orders_sach.shape[1]} cot")
-        items_sach = self.bo_lam_sach.lam_sach(items)
+        items_sach = self.bo_lam_sach(items)
         self.ghi_log.info(f"Lam sach thanh cong, du lieu items_sach co {items_sach.shape[0]} dong va {items_sach.shape[1]} cot")
-        holidays_sach = self.bo_lam_sach.lam_sach(holidays)
+        holidays_sach = self.bo_lam_sach(holidays)
         self.ghi_log.info(f"Lam sach thanh cong, du lieu holidays_sach co {holidays_sach.shape[0]} dong va {holidays_sach.shape[1]} cot")
 
         orders_sach.to_parquet(self.cau_hinh["interim"]["clean_orders"], index = False)
