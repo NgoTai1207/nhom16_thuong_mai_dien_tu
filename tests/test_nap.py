@@ -20,7 +20,7 @@ NguonHoliday.cai_dat_cau_hinh(cau_hinh_chung)
 def test_nap_du_lieu_thanh_cong() -> None:
     """Nap tep CSV hop le, kiem tra kieu DataFrame, so dong va ten cot."""
 
-    df = nap_du_lieu("tests/du_lieu_mau/mau_orders.csv")
+    df = nap_du_lieu("tests/du_lieu_mau/mau_orders_day_du.csv")
 
     assert isinstance(df, pd.DataFrame)
     assert len(df) == 20
