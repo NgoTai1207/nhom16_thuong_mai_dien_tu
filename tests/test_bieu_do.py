@@ -8,7 +8,7 @@ BoBieuDo.cai_dat_cau_hinh(doc_cau_hinh("cau_hinh.yaml"))
 
 def test_ve_bieu_do_hop_le(tmp_path):
     """Kiem tra ve bieu do voi du lieu hop le"""
-    du_lieu = pd.read_csv("tests/du_lieu_mau/du_lieu_kiem_thu_bieu_do.csv")
+    du_lieu = pd.read_csv("tests/du_lieu_mau/du_lieu_bieu_do_mau.csv")
     cac_duong_dan = ve_bieu_do(du_lieu, tmp_path)
     assert len(cac_duong_dan) == 7 #du so luong bieu do va bang tao ra
     assert cac_duong_dan[0].exists() and  cac_duong_dan[0].name == "bieu_do_1.png" #bieu do/bang ton tai va dung ten
