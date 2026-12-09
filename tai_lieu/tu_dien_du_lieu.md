@@ -5,8 +5,8 @@ Từ điển dữ liệu mô tả các bảng dữ liệu trong dự án, ý ngh
 | Tên bảng trong dự án | Nguồn dữ liệu | Khóa / Cột nhận diện chính | Mục đích sử dụng |
 | --- | --- | --- | --- |
 | orders | Dữ liệu đơn hàng (data/raw) | ma_don_hang | Theo dõi vòng đời, trạng thái và các mốc thời gian của đơn hàng |
-| order_items | Dữ liệu chi tiết sản phẩm trong đơn (data/raw) | ma_don_hang, ma_san_pham_trong_don | Tính giá trị sản phẩm, phí vận chuyển, nhà bán và hạn giao |
-| holidays | Dữ liệu ngày lễ (data/external) | ngay | Nhận diện ngày lễ để đối chiếu với thời điểm đặt hoặc giao hàng |
+| items | Dữ liệu chi tiết sản phẩm trong đơn (data/raw) | ma_don_hang, ma_san_pham_trong_don | Tính giá trị sản phẩm trong đơn hàng|
+| holidays | Dữ liệu ngày lễ (data/external) | ngay | Nhận diện ngày lễ để đối chiếu với thời điểm đặt hàng |
 
 
 ## Chi tiết các cột theo từng bảng
@@ -33,7 +33,7 @@ Từ điển dữ liệu mô tả các bảng dữ liệu trong dự án, ý ngh
 - canceled: Đơn hàng đã bị hủy.
 - unavailable: Đơn hàng không khả dụng / không có hàng để giao.
 
-### 2. Bảng order_items (Chi tiết mặt hàng trong đơn)
+### 2. Bảng items (Chi tiết mặt hàng trong đơn)
 
 | Tên cột trước Việt hóa | Tên cột sau Việt hóa | Kiểu dữ liệu dự kiến | Ý nghĩa | Ghi chú / Quy tắc xử lý |
 | --- | --- | --- | --- | --- |
@@ -64,6 +64,5 @@ Từ điển dữ liệu mô tả các bảng dữ liệu trong dự án, ý ngh
 
 ## Quy tắc kiểm tra và làm sạch chung
 
-- Kiểm tra nạp dữ liệu (tests/test_nap.py): Kiểm tra tệp đầu vào đọc được thành DataFrame, đúng số dòng/cột kỳ vọng và đúng với tên cột tiếng Việt cấu hình trong cau_hinh.yaml.
 - Khảo sát ban đầu (notebooks/khao_sat_ban_dau.ipynb): Kiểm tra kích thước bảng (.shape), số dòng trống hoàn toàn, tổng số ô thiếu, số dòng trùng lặp, kiểu dữ liệu (.dtypes) và phân phối sơ bộ trước khi làm sạch
-- Làm sạch dữ liệu: Xử lý dòng trống/dòng trùng (đặc biệt ở bảng holidays), ép kiểu ngày giờ và kiểu số (kiểu yyyy/mm/dd), chuẩn hóa chuỗi và lọc phạm vi dữ liệu theo yêu cầu
+- Làm sạch dữ liệu: Xử lý dòng trống/dòng trùng (đặc biệt ở bảng holidays), ép kiểu ngày giờ và kiểu số (kiểu yyyy-mm-dd), chuẩn hóa chuỗi và lọc phạm vi dữ liệu theo yêu cầu
