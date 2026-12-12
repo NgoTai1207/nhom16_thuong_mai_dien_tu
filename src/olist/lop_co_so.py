@@ -17,7 +17,7 @@ class NguonDuLieu(ABC):
 
         Tham so:
             duong_dan: Duong dan toi tep du lieu dau vao.            ten_bang: Ten bang du lieu tuong ung (mac dinh la chuoi rong).
-        
+
         Tra ve:
             Khong co
 
@@ -41,14 +41,14 @@ class NguonDuLieu(ABC):
     @classmethod
     def tao_va_nap(cls, duong_dan: Path | str) -> "NguonDuLieu":
         """Tao doi tuong tu duong dan va thuc hien nap du lieu.
-    
+
         Tham so:
             duong_dan: Duong dan toi tep du lieu dau vao.
         Tra ve: Doi tuong thuoc lop con da nap san du lieu.
         Ngoai le: Khong co.
         """
-        doi_tuong = cls(duong_dan)                      # Khoi tao doi tuong tu lop con dang goi ham
-        doi_tuong.nap()                                 # Goi phuong thuc nap() cua doi tuong do
+        doi_tuong = cls(duong_dan)  # Khoi tao doi tuong tu lop con dang goi ham
+        doi_tuong.nap()  # Goi phuong thuc nap() cua doi tuong do
         return doi_tuong
 
     def __repr__(self) -> str:
@@ -58,8 +58,10 @@ class NguonDuLieu(ABC):
         Tra ve: Chuoi mo ta ten lop, ten bang, duong dan va so dong da nap.
         Ngoai le: Khong co.
         """
-        if self.dataframe is not None:                          # Kiem tra xem bang da duoc nap du lieu chua
-            so_dong, so_cot = self.dataframe.shape        # Nap roi thi lay tong so dong duoc nap vao
+        if self.dataframe is not None:  # Kiem tra xem bang da duoc nap du lieu chua
+            so_dong, so_cot = (
+                self.dataframe.shape
+            )  # Nap roi thi lay tong so dong duoc nap vao
         else:
             so_dong, so_cot = "Chua nap", "Chua nap"
         return (
@@ -71,8 +73,9 @@ class NguonDuLieu(ABC):
 if __name__ == "__main__":
     print("--KIEM TRA THU LOP TRUU TUONG NguonDuLieu--")
     try:
-        NguonDuLieu("data/raw/olist_orders_dataset.csv")            # Thu khoi tao truc tiep lop truu tuong
+        NguonDuLieu(
+            "data/raw/olist_orders_dataset.csv"
+        )  # Thu khoi tao truc tiep lop truu tuong
     except TypeError as loi:
         print("Khong cho phep tao doi tuong truc tiep tu lop truu tuong.")
         print(f"Chi tiet loi Python la: {loi}")
-        

@@ -19,6 +19,7 @@ THU_MUC_MAU = Path(__file__).parent / "du_lieu_mau"
 
 BoLamSach.cai_dat_cau_hinh(doc_cau_hinh(DUONG_DAN_CAU_HINH))
 
+
 def test_lam_sach_du_lieu_hop_le() -> None:
     """Ham 1: doc mau_orders.csv va mau_items.csv, kiem tra lam sach va khong sua bang goc."""
     don = pd.read_csv(THU_MUC_MAU / "lam_sach_orders_mau.csv")
@@ -55,6 +56,7 @@ def test_lam_sach_cot_toan_gia_tri_thieu() -> None:
     with pytest.raises(LoiLamSach):
         lam_sach(mau)
 
+
 def test_thong_ke_lam_sach_chinh_xac() -> None:
     """Ham 5: kiem tra thong_ke_lam_sach tra ve dung 4 khoa so nguyen va bat bang rong."""
     truoc = pd.read_csv(THU_MUC_MAU / "lam_sach_holiday_mau.csv")
@@ -85,4 +87,3 @@ def test_thong_ke_lam_sach_so_lieu_tinh_tay() -> None:
         "kieu_sai": 6,
         "danh_muc_chuan_hoa": 14,
     }
-

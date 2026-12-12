@@ -12,7 +12,6 @@ except ImportError:
     from ngoai_le import LoiPhanTich
 
 
-
 class BoPhanTich:
     """Lop phan tich du lieu don hang Olist nam 2017 theo ngay le va ngay thuong.
 
@@ -89,14 +88,18 @@ class BoPhanTich:
             Bang du lieu moi co them cot ngay, thang va loai_ngay.
         """
         ban_sao = df.copy()
-        thoi_gian = pd.to_datetime(ban_sao[self.COT_BAT_BUOC[2]], format="ISO8601", errors="coerce")
+        thoi_gian = pd.to_datetime(
+            ban_sao[self.COT_BAT_BUOC[2]], format="ISO8601", errors="coerce"
+        )
         if thoi_gian.isna().any():
             raise LoiPhanTich("Cot ngay_dat_hang chua gia tri ngay khong hop le.")
         ban_sao["ngay"] = thoi_gian.dt.date
         ban_sao["thang"] = thoi_gian.dt.month
         chuoi_le = ban_sao[self.COT_BAT_BUOC[4]].fillna("").astype(str).str.strip()
         la_ngay_thuong = chuoi_le.isin(["", "Ngay thuong", "-"])
-        ban_sao["loai_ngay"] = la_ngay_thuong.map({True: "Ngay thuong", False: "Ngay le"})
+        ban_sao["loai_ngay"] = la_ngay_thuong.map(
+            {True: "Ngay thuong", False: "Ngay le"}
+        )
         return ban_sao
 
     @property
@@ -160,7 +163,9 @@ class BoPhanTich:
             LoiPhanTich: khi gia_tri_thuong bang 0.
         """
         if gia_tri_thuong == 0:
-            raise LoiPhanTich("Khong the tinh phan tram chenh lech khi ngay thuong bang 0.")
+            raise LoiPhanTich(
+                "Khong the tinh phan tram chenh lech khi ngay thuong bang 0."
+            )
         chenh_lech = (gia_tri_le - gia_tri_thuong) / gia_tri_thuong * 100
         return round(float(chenh_lech), 2)
 
@@ -176,7 +181,11 @@ class BoPhanTich:
         Ngoai le:
             LoiPhanTich: khi tham so khong phai danh sach chuoi hop le.
         """
-        if not isinstance(theo, list) or not theo or not all(isinstance(c, str) for c in theo):
+        if (
+            not isinstance(theo, list)
+            or not theo
+            or not all(isinstance(c, str) for c in theo)
+        ):
             raise LoiPhanTich("Tham so theo phai la danh sach ten cot khong rong.")
         if len(set(theo)) != len(theo):
             raise LoiPhanTich("Danh sach cot trong theo khong duoc trung lap.")
@@ -224,10 +233,14 @@ class BoPhanTich:
             Bang DataFrame gom cot thang, ten_le va ten_thuong.
         """
         bang = self.tong_hop(["thang", "loai_ngay"])
-        xoay = bang.pivot(index="thang", columns="loai_ngay", values=cot_chi_so).fillna(0.0)
+        xoay = bang.pivot(index="thang", columns="loai_ngay", values=cot_chi_so).fillna(
+            0.0
+        )
         ket_qua = pd.DataFrame({"thang": xoay.index})
         ket_qua[ten_le] = xoay.get("Ngay le", pd.Series(0.0, index=xoay.index)).values
-        ket_qua[ten_thuong] = xoay.get("Ngay thuong", pd.Series(0.0, index=xoay.index)).values
+        ket_qua[ten_thuong] = xoay.get(
+            "Ngay thuong", pd.Series(0.0, index=xoay.index)
+        ).values
         return ket_qua.sort_values("thang").reset_index(drop=True)
 
     def tra_loi_cau_1(self) -> dict[str, float | int]:
@@ -301,8 +314,12 @@ class BoPhanTich:
         dt_thuong = float(bang.loc["Ngay thuong", "doanh_thu_trung_binh_ngay"])
         return {
             "bang_so_sanh": bang.reset_index(),
-            "chenh_lech_don_phan_tram": self.tinh_chenh_lech_phan_tram(don_le, don_thuong),
-            "chenh_lech_doanh_thu_phan_tram": self.tinh_chenh_lech_phan_tram(dt_le, dt_thuong),
+            "chenh_lech_don_phan_tram": self.tinh_chenh_lech_phan_tram(
+                don_le, don_thuong
+            ),
+            "chenh_lech_doanh_thu_phan_tram": self.tinh_chenh_lech_phan_tram(
+                dt_le, dt_thuong
+            ),
         }
 
     def tra_loi_cau_hoi(self) -> dict[str, object]:
@@ -350,37 +367,39 @@ def tra_loi_cau_hoi(df: pd.DataFrame) -> dict[str, object]:
 
 
 if __name__ == "__main__":
-    du_lieu_mau = pd.DataFrame({
-        "ma_don_hang": ["DH01", "DH01", "DH02", "DH03", "DH04", "DH05", "DH06"],
-        "trang_thai": [
-            "delivered",
-            "delivered",
-            "canceled",
-            "delivered",
-            "delivered",
-            "delivered",
-            "delivered",
-        ],
-        "ngay_dat_hang": [
-            "2017-01-01",
-            "2017-01-01",
-            "2017-01-05",
-            "2017-01-05",
-            "2017-02-10",
-            "2017-02-24",
-            "2017-02-24",
-        ],
-        "tong_tien": [120.0, 80.0, 250.0, 100.0, 90.0, 150.0, 50.0],
-        "ten_ngay_le": [
-            "New Year's Day",
-            "New Year's Day",
-            "Ngay thuong",
-            "Ngay thuong",
-            "Ngay thuong",
-            "Carnival Friday",
-            "Carnival Friday",
-        ],
-    })
+    du_lieu_mau = pd.DataFrame(
+        {
+            "ma_don_hang": ["DH01", "DH01", "DH02", "DH03", "DH04", "DH05", "DH06"],
+            "trang_thai": [
+                "delivered",
+                "delivered",
+                "canceled",
+                "delivered",
+                "delivered",
+                "delivered",
+                "delivered",
+            ],
+            "ngay_dat_hang": [
+                "2017-01-01",
+                "2017-01-01",
+                "2017-01-05",
+                "2017-01-05",
+                "2017-02-10",
+                "2017-02-24",
+                "2017-02-24",
+            ],
+            "tong_tien": [120.0, 80.0, 250.0, 100.0, 90.0, 150.0, 50.0],
+            "ten_ngay_le": [
+                "New Year's Day",
+                "New Year's Day",
+                "Ngay thuong",
+                "Ngay thuong",
+                "Ngay thuong",
+                "Carnival Friday",
+                "Carnival Friday",
+            ],
+        }
+    )
     cau_hinh_chung = doc_cau_hinh("cau_hinh.yaml")
     BoPhanTich.cai_dat_cau_hinh(cau_hinh_chung)
     print("1. KIEM THU HAM TONG_HOP")

@@ -7,9 +7,10 @@ sys.path.insert(0, str(THU_MUC_GOC / "src"))
 
 from olist import quy_trinh, cau_hinh
 
+
 def phan_tich_tham_so():
     """Doc tham so nguoi dung nhap vao
-    
+
     Tham so:
         Khong co
 
@@ -19,17 +20,15 @@ def phan_tich_tham_so():
     Ngoai le:
         Khong co
     """
-    parser = argparse.ArgumentParser(description = "Chuong trinh phan tich du lieu")
+    parser = argparse.ArgumentParser(description="Chuong trinh phan tich du lieu")
     parser.add_argument(
         "--giai-doan",
-        required = True,
-        choices = ["nap", "lam-sach", "phan-tich", "bieu-do", "tat-ca"],
-        help = "Giai doan muon thuc hien"
+        required=True,
+        choices=["nap", "lam-sach", "phan-tich", "bieu-do", "tat-ca"],
+        help="Giai doan muon thuc hien",
     )
     parser.add_argument(
-        "--cau-hinh",
-        default = "cau_hinh.yaml",
-        help = "Duong dan file cau hinh .yaml"
+        "--cau-hinh", default="cau_hinh.yaml", help="Duong dan file cau hinh .yaml"
     )
     return parser.parse_args()
 
@@ -64,12 +63,11 @@ def chuong_trinh():
         print("[xong] tat-ca")
 
 
-
 if __name__ == "__main__":
     try:
         chuong_trinh()
     except Exception as err:
-        print(f"[loi] {err}", file = sys.stderr)
+        print(f"[loi] {err}", file=sys.stderr)
         sys.exit(1)
     else:
         sys.exit(0)
