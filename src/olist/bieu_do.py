@@ -1,11 +1,13 @@
+from pathlib import Path
+
 import matplotlib.pyplot as plt
 import pandas as pd
-from pathlib import Path
 
 try:
     from . import cau_hinh, phan_tich
 except ImportError:
-    import cau_hinh, phan_tich
+    import cau_hinh
+    import phan_tich
 
 try:
     from olist.ngoai_le import LoiVeBieuDo
@@ -314,7 +316,7 @@ def ve_bieu_do(df: pd.DataFrame, thu_muc_ra: str | Path) -> list[Path]:
 if __name__ == "__main__":
     cau_hinh_chung = cau_hinh.doc_cau_hinh("cau_hinh.yaml")
     BoBieuDo.cai_dat_cau_hinh(cau_hinh_chung)
-    du_lieu = pd.read_csv("data/processed/data_clean.csv")
+    du_lieu = pd.read_csv("data/processed/clean_data.csv")
     ket_qua = ve_bieu_do(du_lieu, BoBieuDo.THU_MUC_RA)
     print(ket_qua)
     try:

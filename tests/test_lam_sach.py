@@ -6,12 +6,12 @@ import pandas as pd
 import pytest
 
 from olist.cau_hinh import doc_cau_hinh
-from olist.ngoai_le import LoiLamSach
 from olist.lam_sach_du_lieu import (
     BoLamSach,
     lam_sach,
     thong_ke_lam_sach,
 )
+from olist.ngoai_le import LoiLamSach
 
 THU_MUC_GOC = Path(__file__).resolve().parents[1]
 DUONG_DAN_CAU_HINH = THU_MUC_GOC / "cau_hinh.yaml"

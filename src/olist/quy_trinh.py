@@ -1,13 +1,19 @@
-import pandas as pd
-import time
 import json
-from pathlib import Path
 import logging
+import time
+from pathlib import Path
+
+import pandas as pd
 
 try:
-    from . import nap, lam_sach_du_lieu, ket_hop, phan_tich, bieu_do, cau_hinh
+    from . import bieu_do, cau_hinh, ket_hop, lam_sach_du_lieu, nap, phan_tich
 except ImportError:
-    import nap, lam_sach_du_lieu, ket_hop, phan_tich, bieu_do, cau_hinh
+    import bieu_do
+    import cau_hinh
+    import ket_hop
+    import lam_sach_du_lieu
+    import nap
+    import phan_tich
 
 try:
     from olist.ngoai_le import LoiQuyTrinh
@@ -141,10 +147,14 @@ class QuyTrinhPhanTich:
             Thieu duong dan de thuc hien nap du lieu
         """
         self.ghi_log.info("=" * 10 + "Bat dau chuong trinh" + "=" * 10)
-        if duong_dan_1 == "" or duong_dan_2 == "" or duong_dan_3 == "":
-            self.ghi_log.error("Khong the nap du lieu do thieu duong dan")
-            raise LoiQuyTrinh("Thieu duong dan de thuc hien nap du lieu")
-        elif duong_dan_1 is None or duong_dan_2 is None or duong_dan_3 is None:
+        if (
+            duong_dan_1 == ""
+            or duong_dan_2 == ""
+            or duong_dan_3 == ""
+            or duong_dan_1 is None
+            or duong_dan_2 is None
+            or duong_dan_3 is None
+        ):
             self.ghi_log.error("Khong the nap du lieu do thieu duong dan")
             raise LoiQuyTrinh("Thieu duong dan de thuc hien nap du lieu")
 
@@ -160,11 +170,11 @@ class QuyTrinhPhanTich:
         self.kiem_tra_dau_vao(list(self.cau_hinh["duong_dan"].values()))
 
         self.orders = nap.NguonOrder.tao_va_nap(duong_dan_1)
-        self.ghi_log.info(f"Nap thanh cong: {repr(self.orders)}")
+        self.ghi_log.info(f"Nap thanh cong: {self.orders!r}")
         self.items = nap.NguonOrderItem.tao_va_nap(duong_dan_2)
-        self.ghi_log.info(f"Nap thanh cong: {repr(self.items)}")
+        self.ghi_log.info(f"Nap thanh cong: {self.items!r}")
         self.holidays = nap.NguonHoliday.tao_va_nap(duong_dan_3)
-        self.ghi_log.info(f"Nap thanh cong: {repr(self.holidays)}")
+        self.ghi_log.info(f"Nap thanh cong: {self.holidays!r}")
 
         p = Path(self.cau_hinh["thu_muc_interim"])
         p.mkdir(parents=True, exist_ok=True)
@@ -333,7 +343,7 @@ class QuyTrinhPhanTich:
             du_lieu_ket_hop = pd.read_parquet(cac_file[0])
 
         duong_dan = Path(self.cau_hinh["thu_muc_ket_qua"])
-        duong_dan.mkdir(parents = True, exist_ok = True)
+        duong_dan.mkdir(parents=True, exist_ok=True)
 
         self.bo_bieu_do = bieu_do.BoBieuDo(du_lieu_ket_hop)
         cac_duong_dan = self.bo_bieu_do.ve_bieu_do_phan_tich(
@@ -363,11 +373,14 @@ class QuyTrinhPhanTich:
             Thieu duong dan de thuc hien nap du lieu
         """
         self.bat_dau = time.perf_counter()
-        if duong_dan_1 == "" or duong_dan_2 == "" or duong_dan_3 == "":
-            loi = "Thieu duong dan de thuc hien nap du lieu"
-            self.ghi_log.error(loi)
-            raise LoiQuyTrinh(loi)
-        elif duong_dan_1 is None or duong_dan_2 is None or duong_dan_3 is None:
+        if (
+            duong_dan_1 == ""
+            or duong_dan_2 == ""
+            or duong_dan_3 == ""
+            or duong_dan_1 is None
+            or duong_dan_2 is None
+            or duong_dan_3 is None
+        ):
             loi = "Thieu duong dan de thuc hien nap du lieu"
             self.ghi_log.error(loi)
             raise LoiQuyTrinh(loi)

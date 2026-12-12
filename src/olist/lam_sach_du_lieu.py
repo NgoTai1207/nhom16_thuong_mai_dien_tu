@@ -3,10 +3,11 @@
 import pandas as pd
 
 try:
-    from . import nap, cau_hinh
+    from . import cau_hinh, nap
     from .ngoai_le import LoiLamSach
 except ImportError:
-    import nap, cau_hinh
+    import cau_hinh
+    import nap
     from ngoai_le import LoiLamSach
 
 
@@ -76,7 +77,7 @@ class BoLamSach:
 
         cls.NAM_PHAN_TICH = cau_hinh["nam_phan_tich"]
 
-    def __init__(self, nam: int = None) -> None:
+    def __init__(self, nam: int | None = None) -> None:
         """Khoi tao bo lam sach.
 
         Tham so:
@@ -486,7 +487,7 @@ class BoLamSach:
         thieu_sau = 0
         trung_sau = 0
         if not isinstance(sau, pd.DataFrame):
-            raise BangRongError("Bang sau lam sach khong phai DataFrame.")
+            raise LoiLamSach("Bang sau lam sach khong phai DataFrame.")
         if not sau.empty:
             thieu_sau = int(sau.isna().sum().sum())
             trung_sau = int(sau.duplicated(subset=khoa).sum())
@@ -526,8 +527,8 @@ def thong_ke_lam_sach(truoc: pd.DataFrame, sau: pd.DataFrame) -> dict[str, int]:
         Tu dien 4 khoa: gia_tri_thieu, ban_ghi_trung, kieu_sai, danh_muc_chuan_hoa.
 
     Ngoai le:
-        BangRongError: khi truoc rong.
-        ThieuCotError: khi khong nhan dang duoc bang.
+        khi truoc rong.
+        khi khong nhan dang duoc bang.
     """
     return BoLamSach().thong_ke(truoc, sau)
 

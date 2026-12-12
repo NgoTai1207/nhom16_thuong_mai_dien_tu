@@ -2,13 +2,13 @@ import pandas as pd
 import pytest
 
 from olist import cau_hinh
-from olist.ngoai_le import LoiNapDuLieu
 from olist.nap import (
     NguonHoliday,
     NguonOrder,
     NguonOrderItem,
     nap_du_lieu,
 )
+from olist.ngoai_le import LoiNapDuLieu
 
 # Nap cau hinh chung truoc khi chay cac ham kiem thu
 cau_hinh_chung = cau_hinh.doc_cau_hinh("cau_hinh.yaml")

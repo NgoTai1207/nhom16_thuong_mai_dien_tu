@@ -1,10 +1,11 @@
-import requests
-import kagglehub
 import shutil
-from pathlib import Path
-import pandas as pd
-from io import StringIO
 import sys
+from io import StringIO
+from pathlib import Path
+
+import kagglehub
+import pandas as pd
+import requests
 
 THU_MUC_GOC = Path(__file__).resolve().parent
 sys.path.insert(0, str(THU_MUC_GOC / "src"))
@@ -18,7 +19,7 @@ HEADER = {"Accept-Language": "en-US,en;q=0.9"}
 if __name__ == "__main__":
     cau_hinh_chung = doc_cau_hinh(CAU_HINH)
     p = Path(cau_hinh_chung["thu_muc_data"])
-    p.mkdir(parents = True, exist_ok = True)
+    p.mkdir(parents=True, exist_ok=True)
 
     # Tai du lieu orders va order_items tu Kaggle
     orders = kagglehub.dataset_download(
