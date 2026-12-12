@@ -1,11 +1,11 @@
-import sys
 import argparse
+import sys
 from pathlib import Path
 
 THU_MUC_GOC = Path(__file__).resolve().parent
 sys.path.insert(0, str(THU_MUC_GOC / "src"))
 
-from olist import quy_trinh, cau_hinh
+from olist import cau_hinh, quy_trinh
 
 
 def phan_tich_tham_so():

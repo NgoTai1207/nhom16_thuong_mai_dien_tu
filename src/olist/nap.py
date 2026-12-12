@@ -1,4 +1,5 @@
 from pathlib import Path
+
 import pandas as pd
 
 try:
@@ -360,19 +361,19 @@ if __name__ == "__main__":
     nguon_orders = NguonOrder.tao_va_nap(
         cau_hinh_chung["duong_dan"]["data_orders"]
     )  # Khoi tao va nap nhanh bang nguon_orders
-    print(f"{repr(nguon_orders)}")
+    print(f"{nguon_orders!r}")
     print(f"Cot orders: {list(nguon_orders.dataframe.columns)}" + "\n")
 
     nguon_items = NguonOrderItem.tao_va_nap(
         cau_hinh_chung["duong_dan"]["data_items"]
     )  # Khoi tao va nap nhanh bang nguon_items
-    print(f"{repr(nguon_items)}")
+    print(f"{nguon_items!r}")
     print(f"Cot order_items: {list(nguon_items.dataframe.columns)}" + "\n")
 
     nguon_holidays = NguonHoliday.tao_va_nap(
         cau_hinh_chung["duong_dan"]["data_holidays"]
     )  # Khoi tao va nap nhanh bang holidays
-    print(f"{repr(nguon_holidays)}")
+    print(f"{nguon_holidays!r}")
     print(f"Cot holidays: {list(nguon_holidays.dataframe.columns)}" + "\n")
 
     # Kiem thu ham dieu phoi nap_du_lieu() tren ca 3 bang

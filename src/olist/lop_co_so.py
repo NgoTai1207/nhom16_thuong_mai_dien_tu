@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 from pathlib import Path
+
 import pandas as pd
 
 
@@ -36,7 +37,6 @@ class NguonDuLieu(ABC):
         Tra ve: Bang du lieu pd.DataFrame da nap.
         Ngoai le: Khong co.
         """
-        pass
 
     @classmethod
     def tao_va_nap(cls, duong_dan: Path | str) -> "NguonDuLieu":
