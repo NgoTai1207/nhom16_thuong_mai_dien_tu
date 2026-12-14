@@ -76,13 +76,13 @@ thong_so_bieu_do:
     vi_tri_chu_thich: "upper left"
   }
   don_hang_tb_nam: {
-    tieu_de: "Biểu đồ trung bình số đơn hàng giữa ngày lễ \nvà ngày thường trong năm 2017",
+    tieu_de: "Biểu đồ số đơn hàng trung bình giữa ngày lễ \nvà ngày thường trong năm 2017",
     ten_x: "Ngày",
     ten_y: "Số lượng đơn hàng", 
     bieu_do: "Đơn hàng"
   }
   doanh_thu_tb_nam: {
-    tieu_de: "Biểu đồ trung bình doanh thu giữa ngày lễ \nvà ngày thường trong năm 2017",
+    tieu_de: "Biểu đồ doanh thu trung bình giữa ngày lễ \nvà ngày thường trong năm 2017",
     ten_x: "Ngày", 
     ten_y: "Doanh thu (BRL)", 
     bieu_do: "Doanh thu"
