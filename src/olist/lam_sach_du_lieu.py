@@ -109,24 +109,7 @@ class BoLamSach:
             return None
         return self._dataframe.copy()
 
-    def __repr__(self) -> str:
-        """Mo ta ngan gon doi tuong.
-
-        Tham so:
-            Khong co.
-
-        Tra ve:
-            Chuoi thong tin trang thai cua BoLamSach.
-
-        Ngoai le:
-            Khong co.
-        """
-        so_dong = 0
-        if self._dataframe is not None:
-            so_dong = len(self._dataframe)
-        return f"BoLamSach(nam={self.nam}, so_dong_ket_qua={so_dong})"
-
-    # ----- Cac ham nho dung chung (tu giai doan chuan bi) -----
+    # ----- Cac ham nho dung chung -----
 
     @staticmethod
     def lam_sach_chuoi(cot: pd.Series, viet_thuong: bool = False) -> pd.Series:

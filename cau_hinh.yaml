@@ -1,7 +1,5 @@
 thu_muc_raw: "data/raw"
 
-thu_muc_external: "data/external"
-
 thu_muc_interim: "data/interim"
 
 thu_muc_processed: "data/processed"
@@ -13,7 +11,7 @@ thu_muc_ket_qua: "ket_qua"
 duong_dan:
   data_orders: "data/raw/olist_orders_dataset.csv"
   data_items: "data/raw/olist_order_items_dataset.csv"
-  data_holidays: "data/external/brazil_holiday_2017.csv"
+  data_holidays: "data/raw/brazil_holiday_2017.csv"
 
 interim:
   raw_orders: "data/interim/raw_orders.parquet"

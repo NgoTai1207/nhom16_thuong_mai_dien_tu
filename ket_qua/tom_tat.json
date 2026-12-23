@@ -1,0 +1,82 @@
+{
+    "nhom": "16",
+    "thanh_vien": [
+        "25280072",
+        "25280059",
+        "25280062",
+        "25280066"
+    ],
+    "cau_hoi": "So luong don hang va doanh thu trung binh moi ngay le cao hay thap hon bao nhieu phan tram so voi ngay thuong tren san Olist nam 2017",
+    "nguon_du_lieu": [
+        {
+            "ten": "orders",
+            "loai": ".csv",
+            "duong_dan": "data\\raw\\olist_orders_dataset.csv"
+        },
+        {
+            "ten": "items",
+            "loai": ".csv",
+            "duong_dan": "data\\raw\\olist_order_items_dataset.csv"
+        },
+        {
+            "ten": "holidays",
+            "loai": ".csv",
+            "duong_dan": "data\\raw\\brazil_holiday_2017.csv"
+        }
+    ],
+    "so_dong_tho": {
+        "orders": 99441,
+        "items": 112650,
+        "holidays": 41
+    },
+    "so_dong_sach": {
+        "orders": 45101,
+        "items": 112650,
+        "holidays": 29
+    },
+    "thong_ke_lam_sach": {
+        "orders": {
+            "gia_tri_thieu": 2017,
+            "ban_ghi_trung": 0,
+            "kieu_sai": 492297,
+            "danh_muc_chuan_hoa": 492297
+        },
+        "items": {
+            "gia_tri_thieu": 0,
+            "ban_ghi_trung": 0,
+            "kieu_sai": 112650,
+            "danh_muc_chuan_hoa": 112650
+        },
+        "holidays": {
+            "gia_tri_thieu": 48,
+            "ban_ghi_trung": 11,
+            "kieu_sai": 29,
+            "danh_muc_chuan_hoa": 58
+        }
+    },
+    "ket_qua": {
+        "tong_don_hang": 45101,
+        "tong_doanh_thu": 5962902.01,
+        "so_ngay": 361,
+        "so_don_hang_trung_binh_ngay": 124.93,
+        "doanh_thu_trung_binh_ngay": 16517.73,
+        "bang_don_hang_trung_binh_ngay_le_va_ngay_thuong": "    thang  don_trung_binh_ngay_le  don_trung_binh_ngay_thuong\n0       1                    0.00                       29.63\n1       2                   50.20                       66.48\n2       3                  109.00                       84.97\n3       4                   57.00                       82.70\n4       5                  114.50                      119.69\n5       6                   89.67                      110.22\n6       7                    0.00                      129.87\n7       8                   96.00                      141.17\n8       9                  118.50                      144.57\n9      10                  117.33                      152.82\n10     11                  180.00                      259.41\n11     12                   91.50                      196.56",
+        "bang_doanh_thu_trung_binh_ngay_le_va_ngay_thuong": "    thang  doanh_thu_trung_binh_ngay_le  doanh_thu_trung_binh_ngay_thuong\n0       1                          0.00                           4140.68\n1       2                       6360.48                           8800.91\n2       3                      14532.25                          11383.94\n3       4                       6718.81                          11870.86\n4       5                      13019.44                          15975.84\n5       6                      10831.87                          14423.25\n6       7                          0.00                          15535.63\n7       8                      12244.30                          18081.85\n8       9                      16140.81                          20539.93\n9      10                      17761.25                          21248.71\n10     11                      29024.10                          33359.00\n11     12                      10532.54                          25329.74",
+        "So_don_hang_ngay_le_thap_hon_ngay_thuong_(phan_tram)": 23.4,
+        "Doanh_thu_ngay_le_thap_hon_ngay_thuong_(phan_tram)": 22.1
+    },
+    "hinh": [
+        "ket_qua\\hinh\\bieu_do_1.png",
+        "ket_qua\\hinh\\bieu_do_2.png",
+        "ket_qua\\hinh\\bieu_do_3.png",
+        "ket_qua\\hinh\\bieu_do_4.png"
+    ],
+    "bang": [
+        "ket_qua\\bang\\bang_1.csv",
+        "ket_qua\\bang\\bang_2.csv",
+        "ket_qua\\bang\\bang_3.csv"
+    ],
+    "seed": null,
+    "phien_ban_python": "3.11.4",
+    "thoi_gian_chay_giay": 3.98
+}
