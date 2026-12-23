@@ -80,7 +80,7 @@ class QuyTrinhPhanTich:
             "nhom": "16",
             "thanh_vien": ["25280072", "25280059", "25280062", "25280066"],
             "cau_hoi": (
-                "So luong don hang va doanh thu trung binh moi ngay le cao"
+                "So luong don hang va doanh thu trung binh moi ngay le cao "
                 "hay thap hon bao nhieu phan tram so voi ngay thuong tren san Olist "
                 "nam 2017"
             ),
@@ -462,10 +462,10 @@ class QuyTrinhPhanTich:
             "cau_1"
         ]["doanh_thu_trung_binh_ngay"]
         self.ket_qua["ket_qua"]["bang_don_hang_trung_binh_ngay_le_va_ngay_thuong"] = (
-            self.ket_qua_phan_tich["cau_2"]
+            self.ket_qua_phan_tich["cau_2"].to_string()
         )
         self.ket_qua["ket_qua"]["bang_doanh_thu_trung_binh_ngay_le_va_ngay_thuong"] = (
-            self.ket_qua_phan_tich["cau_3"]
+            self.ket_qua_phan_tich["cau_3"].to_string()
         )
         if self.ket_qua_phan_tich["cau_4"]["chenh_lech_don_phan_tram"] <= 0:
             self.ket_qua["ket_qua"][

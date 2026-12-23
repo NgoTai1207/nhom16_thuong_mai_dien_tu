@@ -124,28 +124,6 @@ class BoPhanTich:
         """
         return int(self._df["ngay"].nunique())
 
-    def __len__(self) -> int:
-        """Tra ve tong so dong du lieu trong bang phan tich.
-
-        Tham so:
-            Khong co.
-
-        Tra ve:
-            So dong cua bang du lieu.
-        """
-        return len(self._df)
-
-    def __repr__(self) -> str:
-        """Tra ve chuoi mo ta tom tat trang thai doi tuong BoPhanTich.
-
-        Tham so:
-            Khong co.
-
-        Tra ve:
-            Chuoi bieu dien doi tuong gom so dong va so ngay quan sat.
-        """
-        return f"BoPhanTich(so_dong={len(self)}, so_ngay={self.so_ngay_quan_sat})"
-
     @staticmethod
     def tinh_chenh_lech_phan_tram(gia_tri_le: float, gia_tri_thuong: float) -> float:
         """Tinh phan tram chenh lech cua ngay le so voi ngay thuong.

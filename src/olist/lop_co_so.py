@@ -17,7 +17,8 @@ class NguonDuLieu(ABC):
         """Khoi tao cac thuoc tinh co ban cho nguon du lieu.
 
         Tham so:
-            duong_dan: Duong dan toi tep du lieu dau vao.            ten_bang: Ten bang du lieu tuong ung (mac dinh la chuoi rong).
+            duong_dan: Duong dan toi tep du lieu dau vao.
+            ten_bang: Ten bang du lieu tuong ung (mac dinh la chuoi rong).
 
         Tra ve:
             Khong co
@@ -36,6 +37,21 @@ class NguonDuLieu(ABC):
         Tham so: Khong co.
         Tra ve: Bang du lieu pd.DataFrame da nap.
         Ngoai le: Khong co.
+        """
+
+    @classmethod
+    @abstractmethod
+    def cai_dat_cau_hinh(cls, cau_hinh: dict) -> None:
+        """Cap nhat cau hinh chung cua lop
+
+        Tham so:
+            cau_hinh: Cau hinh cua do an
+
+        Tra ve:
+            Khong co
+
+        Ngoai le:
+            Khong co
         """
 
     @classmethod
