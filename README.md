@@ -29,20 +29,14 @@ Các câu hỏi cụ thể triển khai từ tổng quan đến chi tiết:
 
 ## Cach chay
 
-### 1. Lấy mã nguồn và chuẩn bị dữ liệu thô
+### 1. Lấy mã nguồn và cài đặt môi trường ảo
 Clone kho mã (hoặc giải nén tệp `.zip` đã nộp) rồi di chuyển vào thư mục gốc của dự án:
 
 ```bash
 git clone https://github.com/NgoTai1207/nhom16_thuong_mai_dien_tu.git
 cd nhom16_thuong_mai_dien_tu
 ```
-
-Tải ba tệp dữ liệu từ mục **Nguon du lieu** ở trên và đặt toàn bộ vào thư mục `data/raw/` đúng như khai báo trong `cau_hinh.yaml`:
-- `data/raw/olist_orders_dataset.csv`
-- `data/raw/olist_order_items_dataset.csv`
-- `data/raw/brazil_holiday_2017.csv`
-
-### 2. Tạo môi trường ảo và cài đặt phụ thuộc
+Sau đó lần lượt thực hiện như sau:
 
 **Trên Windows (PowerShell):**
 ```powershell
@@ -57,15 +51,24 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
+### 2. Tải dữ liệu thô
+Kiểm tra xem thư mục `data/raw/` có đủ ba tệp dữ liệu dưới đây hay chưa, nếu đã có sẵn dữ liệu thì bỏ qua bước này:
+- `data/raw/olist_orders_dataset.csv`
+- `data/raw/olist_order_items_dataset.csv`
+- `data/raw/brazil_holiday_2017.csv`
 
+Nếu chưa có thì chạy lệnh sau để tải dữ liệu:
+```bash
+python tai_du_lieu.py
+```
 ### 3. Chạy chương trình (qua điểm vào duy nhất `chay.py`)
 
-Chạy toàn bộ quy trình từ dữ liệu thô đến biểu đồ, bảng kết quả, `tom_tat.json` và `nhat_ky.log`:
+Chạy toàn bộ quy trình từ dữ liệu thô đến biểu đồ, bảng kết quả, xuất file tổng hợp kết quả `tom_tat.json` và file lưu nhật ký `nhat_ky.log`:
 ```bash
 python chay.py --giai-doan tat-ca --cau-hinh cau_hinh.yaml
 ```
 
-Hoặc chạy lẻ từng giai đoạn theo thứ tự:
+Hoặc chạy lẻ từng giai đoạn theo thứ tự (không xuất file tổng hợp kết quả `tom_tat.json`, chỉ có biểu đồ và bảng lưu tại `ket_qua`, `nhat_ky.log` chỉ lưu từng giai đoạn được thực hiện):
 ```bash
 python chay.py --giai-doan nap
 python chay.py --giai-doan lam-sach
@@ -73,6 +76,7 @@ python chay.py --giai-doan phan-tich
 python chay.py --giai-doan bieu-do
 ```
 
+Không ghi `--cau_hinh cau_hinh.yaml` thì chương trình sử dụng cấu hình mặc định là `cau_hinh.yaml`
 
 ### 4. Chạy bộ kiểm thử đơn vị
 Toàn bộ 21 ca kiểm thử chạy độc lập trên 8 tệp mẫu nhỏ trong `tests/du_lieu_mau/`, không cần mạng và không phụ thuộc vào thư mục `data/`:
@@ -118,7 +122,7 @@ nhom16_thuong_mai_dien_tu/
 │   └── khao_sat_ban_dau.ipynb       # Notebook khảo sát sơ bộ dữ liệu thô ban đầu
 ├── ket_qua/
 │   ├── hinh/                        # 4 biểu đồ kết quả (bieu_do_1.png .. bieu_do_4.png, 300 dpi)
-│   ├── bang/                        # 3 bảng số liệu kết quả (bang_1.csv .. bang_3.csv)
+│   ├── bang/                        # 4 bảng số liệu kết quả (bang_1.csv .. bang_4.csv)
 │   ├── tom_tat.json                 # Tệp tổng hợp số liệu chính (mã hóa UTF-8)
 │   └── nhat_ky.log                  # Nhật ký thực thi lần chạy gần nhất (dùng logging)
 └── tai_lieu/

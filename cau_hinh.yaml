@@ -63,7 +63,8 @@ thong_so_bieu_do:
     ten_y: "Số lượng đơn hàng",
     bieu_do_1: "Ngày lễ",
     bieu_do_2: "Ngày thường",
-    vi_tri_chu_thich: "upper left"
+    vi_tri_chu_thich: "upper left",
+    mau: ["#1f77b4", "#ff7f0e"]
   }
   doanh_thu_tb: {
     tieu_de: "Biểu đồ doanh thu trung bình giữa ngày lễ \nvà ngày thường theo từng tháng",
@@ -71,19 +72,22 @@ thong_so_bieu_do:
     ten_y: "Doanh thu (BRL)",
     bieu_do_1: "Ngày lễ", 
     bieu_do_2: "Ngày thường",
-    vi_tri_chu_thich: "upper left"
+    vi_tri_chu_thich: "upper left",
+    mau: ["#1f77b4", "#ff7f0e"]
   }
   don_hang_tb_nam: {
     tieu_de: "Biểu đồ số đơn hàng trung bình giữa ngày lễ \nvà ngày thường trong năm 2017",
     ten_x: "Ngày",
     ten_y: "Số lượng đơn hàng", 
-    bieu_do: "Đơn hàng"
+    bieu_do: "Đơn hàng",
+    mau: ["#1f77b4", "#ff7f0e"]
   }
   doanh_thu_tb_nam: {
     tieu_de: "Biểu đồ doanh thu trung bình giữa ngày lễ \nvà ngày thường trong năm 2017",
     ten_x: "Ngày", 
     ten_y: "Doanh thu (BRL)", 
-    bieu_do: "Doanh thu"
+    bieu_do: "Doanh thu",
+    mau: ["#1f77b4", "#ff7f0e"]
   }
 
 thu_muc_ra: "ket_qua"

@@ -74,9 +74,10 @@
     "bang": [
         "ket_qua\\bang\\bang_1.csv",
         "ket_qua\\bang\\bang_2.csv",
-        "ket_qua\\bang\\bang_3.csv"
+        "ket_qua\\bang\\bang_3.csv",
+        "ket_qua\\bang\\bang_4.csv"
     ],
     "seed": null,
     "phien_ban_python": "3.11.4",
-    "thoi_gian_chay_giay": 3.98
+    "thoi_gian_chay_giay": 4.57
 }
