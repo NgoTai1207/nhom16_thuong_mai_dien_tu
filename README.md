@@ -57,10 +57,10 @@ Kiểm tra xem thư mục `data/raw/` có đủ ba tệp dữ liệu dưới đ�
 - `data/raw/olist_order_items_dataset.csv`
 - `data/raw/brazil_holiday_2017.csv`
 
-Nếu chưa có thì chạy lệnh sau để tải dữ liệu:
-```bash
-python tai_du_lieu.py
-```
+Nếu chưa có thì truy cập link sau để tải về ba tệp dữ liệu:
+[Tải dữ liệu](https://drive.google.com/drive/folders/1Nu7P-kpEvoUaymG-XCftKAaL7B5utw06?usp=sharing)
+
+Sau khi tải về, giải nén (nếu có) và đặt 3 tệp vào `data/raw/`
 ### 3. Chạy chương trình (qua điểm vào duy nhất `chay.py`)
 
 Chạy toàn bộ quy trình từ dữ liệu thô đến biểu đồ, bảng kết quả, xuất file tổng hợp kết quả `tom_tat.json` và file lưu nhật ký `nhat_ky.log`:

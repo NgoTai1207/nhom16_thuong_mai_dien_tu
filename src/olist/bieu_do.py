@@ -135,7 +135,13 @@ class BoBieuDo:
         BoBieuDo.so_lan_ve_bieu_do += 1  # Dem so lan goi cac ham ve bieu do
         fig, ax = plt.subplots()
         width = 0.4
-        cot = ax.bar(du_lieu_x, du_lieu_y, width=width, label=tuy_chon["bieu_do"], color=tuy_chon["mau"])
+        cot = ax.bar(
+            du_lieu_x,
+            du_lieu_y,
+            width=width,
+            label=tuy_chon["bieu_do"],
+            color=tuy_chon["mau"],
+        )
         ax.bar_label(cot, fmt="%d", padding=2, fontsize=9)
         ax.grid(axis="y", linestyle="--", alpha=0.6)
         ax.set_axisbelow(True)
@@ -184,14 +190,14 @@ class BoBieuDo:
             du_lieu_y1,
             label=tuy_chon["bieu_do_1"],
             width=width,
-            color=tuy_chon["mau"][0]
+            color=tuy_chon["mau"][0],
         )
         ax.bar(
             [i + width / 2 for i in du_lieu_x],
             du_lieu_y2,
             label=tuy_chon["bieu_do_2"],
             width=width,
-            color=tuy_chon["mau"][1]
+            color=tuy_chon["mau"][1],
         )
 
         ax.set_title(tuy_chon["tieu_de"], wrap=True, pad=15)
@@ -293,7 +299,7 @@ class BoBieuDo:
             Khong co
         """
         cau_1 = self.du_lieu.tra_loi_cau_1()
-        du_lieu_bang_1 = pd.DataFrame(cau_1, index = [0])
+        du_lieu_bang_1 = pd.DataFrame(cau_1, index=[0])
         bang_1 = self.xuat_bang(du_lieu_bang_1, thu_muc_ra)
         hinh_1, bang_2 = self.ve_bieu_do_cau_2(thu_muc_ra)
         hinh_2, bang_3 = self.ve_bieu_do_cau_3(thu_muc_ra)
