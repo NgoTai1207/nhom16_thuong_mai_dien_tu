@@ -1,20 +1,20 @@
-2026-12-28 16:48:55,872 - INFO - ==========Bat dau chuong trinh==========
-2026-12-28 16:48:55,872 - INFO - -----Bat dau qua trinh nap du lieu-----
-2026-12-28 16:48:55,920 - INFO - Nap thanh cong: NguonOrder(ten_bang = 'orders', duong_dan = 'data\raw\olist_orders_dataset.csv', so_dong = 99441, so_cot = 8)
-2026-12-28 16:48:55,963 - INFO - Nap thanh cong: NguonOrderItem(ten_bang = 'items', duong_dan = 'data\raw\olist_order_items_dataset.csv', so_dong = 112650, so_cot = 7)
-2026-12-28 16:48:55,980 - INFO - Nap thanh cong: NguonHoliday(ten_bang = 'holidays', duong_dan = 'data\raw\brazil_holiday_2017.csv', so_dong = 41, so_cot = 4)
-2026-12-28 16:48:56,732 - INFO - Nap du lieu thanh cong
-2026-12-28 16:48:56,732 - INFO - -----Bat dau qua trinh lam sach du lieu-----
-2026-12-28 16:48:57,064 - INFO - Lam sach thanh cong, du lieu orders_sach co 45101 dong va 8 cot
-2026-12-28 16:48:57,291 - INFO - Lam sach thanh cong, du lieu items_sach co 112650 dong va 7 cot
-2026-12-28 16:48:57,316 - INFO - Lam sach thanh cong, du lieu holidays_sach co 29 dong va 4 cot
-2026-12-28 16:48:58,323 - INFO - Lam sach du lieu thanh cong
-2026-12-28 16:48:58,324 - INFO - -----Bat dau qua trinh ket hop du lieu-----
-2026-12-28 16:48:58,429 - INFO - Ket hop thanh cong, du lieu sau ket hop co 45101 dong va 5 cot
-2026-12-28 16:48:58,605 - INFO - Ket hop du lieu thanh cong
-2026-12-28 16:48:58,605 - INFO - -----Bat dau qua trinh phan tich du lieu-----
-2026-12-28 16:48:58,765 - INFO - Phan tich du lieu thanh cong
-2026-12-28 16:48:58,765 - INFO - -----Bat dau qua trinh ve bieu do-----
-2026-12-28 16:49:01,453 - INFO - Ve bieu do thanh cong: [WindowsPath('ket_qua/hinh/bieu_do_1.png'), WindowsPath('ket_qua/hinh/bieu_do_2.png'), WindowsPath('ket_qua/hinh/bieu_do_3.png'), WindowsPath('ket_qua/hinh/bieu_do_4.png')]
-2026-12-28 16:49:01,453 - INFO - Tao bang du lieu thanh cong: [WindowsPath('ket_qua/bang/bang_1.csv'), WindowsPath('ket_qua/bang/bang_2.csv'), WindowsPath('ket_qua/bang/bang_3.csv'), WindowsPath('ket_qua/bang/bang_4.csv')]
-2026-12-28 16:49:01,457 - INFO - ==========Ket thuc chuong trinh==========
+2026-12-28 20:27:40,786 - INFO - ==========Bat dau chuong trinh==========
+2026-12-28 20:27:40,786 - INFO - -----Bat dau qua trinh nap du lieu-----
+2026-12-28 20:27:40,816 - INFO - Nap thanh cong: NguonOrder(ten_bang = 'orders', duong_dan = 'data\raw\olist_orders_dataset.csv', so_dong = 99441, so_cot = 8)
+2026-12-28 20:27:40,854 - INFO - Nap thanh cong: NguonOrderItem(ten_bang = 'items', duong_dan = 'data\raw\olist_order_items_dataset.csv', so_dong = 112650, so_cot = 7)
+2026-12-28 20:27:40,856 - INFO - Nap thanh cong: NguonHoliday(ten_bang = 'holidays', duong_dan = 'data\raw\brazil_holiday_2017.csv', so_dong = 41, so_cot = 4)
+2026-12-28 20:27:41,132 - INFO - Nap du lieu thanh cong
+2026-12-28 20:27:41,132 - INFO - -----Bat dau qua trinh lam sach du lieu-----
+2026-12-28 20:27:41,476 - INFO - Lam sach thanh cong, du lieu orders_sach co 45101 dong va 8 cot
+2026-12-28 20:27:41,635 - INFO - Lam sach thanh cong, du lieu items_sach co 112650 dong va 7 cot
+2026-12-28 20:27:41,649 - INFO - Lam sach thanh cong, du lieu holidays_sach co 29 dong va 4 cot
+2026-12-28 20:27:42,434 - INFO - Lam sach du lieu thanh cong
+2026-12-28 20:27:42,434 - INFO - -----Bat dau qua trinh ket hop du lieu-----
+2026-12-28 20:27:42,531 - INFO - Ket hop thanh cong, du lieu sau ket hop co 45101 dong va 5 cot
+2026-12-28 20:27:42,678 - INFO - Ket hop du lieu thanh cong
+2026-12-28 20:27:42,678 - INFO - -----Bat dau qua trinh phan tich du lieu-----
+2026-12-28 20:27:42,811 - INFO - Phan tich du lieu thanh cong
+2026-12-28 20:27:42,811 - INFO - -----Bat dau qua trinh ve bieu do-----
+2026-12-28 20:27:44,294 - INFO - Ve bieu do thanh cong: [WindowsPath('ket_qua/hinh/bieu_do_1.png'), WindowsPath('ket_qua/hinh/bieu_do_2.png'), WindowsPath('ket_qua/hinh/bieu_do_3.png'), WindowsPath('ket_qua/hinh/bieu_do_4.png')]
+2026-12-28 20:27:44,294 - INFO - Tao bang du lieu thanh cong: [WindowsPath('ket_qua/bang/bang_1.csv'), WindowsPath('ket_qua/bang/bang_2.csv'), WindowsPath('ket_qua/bang/bang_3.csv'), WindowsPath('ket_qua/bang/bang_4.csv')]
+2026-12-28 20:27:44,298 - INFO - ==========Ket thuc chuong trinh==========
