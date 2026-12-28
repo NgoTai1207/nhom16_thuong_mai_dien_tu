@@ -51,6 +51,20 @@ python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 ```
+
+Đảm bảo phiên bản Python cài cho môi trường ảo là `Python 3.11.4`, có thể kiểm tra như sau:
+
+**Trên Windows (PowerShell):**
+```bash
+python --version
+```
+
+**Trên macOS / Linux:**
+```bash
+python3 --version
+```
+
+Nếu không đúng phiên bản thì cài lại môi trường ảo.
 ### 2. Tải dữ liệu thô
 Kiểm tra xem thư mục `data/raw/` có đủ ba tệp dữ liệu dưới đây hay chưa, nếu đã có sẵn dữ liệu thì bỏ qua bước này:
 - `data/raw/olist_orders_dataset.csv`
@@ -60,13 +74,15 @@ Kiểm tra xem thư mục `data/raw/` có đủ ba tệp dữ liệu dưới đ�
 Nếu chưa có thì truy cập link sau để tải về ba tệp dữ liệu:
 [Tải dữ liệu](https://drive.google.com/drive/folders/1Nu7P-kpEvoUaymG-XCftKAaL7B5utw06?usp=sharing)
 
-Sau khi tải về, giải nén (nếu có) và đặt 3 tệp vào `data/raw/`
+Sau khi tải về, giải nén (nếu có) và đặt ba tệp vào `data/raw/`
 ### 3. Chạy chương trình (qua điểm vào duy nhất `chay.py`)
 
 Chạy toàn bộ quy trình từ dữ liệu thô đến biểu đồ, bảng kết quả, xuất file tổng hợp kết quả `tom_tat.json` và file lưu nhật ký `nhat_ky.log`:
 ```bash
 python chay.py --giai-doan tat-ca --cau-hinh cau_hinh.yaml
 ```
+
+Chương trình hoàn tất sẽ in ra `[xong] tat-ca`
 
 Hoặc chạy lẻ từng giai đoạn theo thứ tự (không xuất file tổng hợp kết quả `tom_tat.json`, chỉ có biểu đồ và bảng lưu tại `ket_qua`, `nhat_ky.log` chỉ lưu từng giai đoạn được thực hiện):
 ```bash
@@ -76,7 +92,17 @@ python chay.py --giai-doan phan-tich
 python chay.py --giai-doan bieu-do
 ```
 
+Mỗi giai đoạn hoàn tất sẽ lần lượt in ra màn hình:
+```
+[xong] nap
+[xong] lam-sach
+[xong] phan-tich
+[xong] bieu-do
+```
+
 Không ghi `--cau_hinh cau_hinh.yaml` thì chương trình sử dụng cấu hình mặc định là `cau_hinh.yaml`
+
+Nếu chương trình phát sinh lỗi thì trên màn hình sẽ in ra `[loi] ...`
 
 ### 4. Chạy bộ kiểm thử đơn vị
 Toàn bộ 21 ca kiểm thử chạy độc lập trên 8 tệp mẫu nhỏ trong `tests/du_lieu_mau/`, không cần mạng và không phụ thuộc vào thư mục `data/`:

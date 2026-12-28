@@ -6,7 +6,7 @@ Từ điển dữ liệu mô tả các bảng dữ liệu trong dự án, ý ngh
 | --- | --- | --- | --- |
 | orders | Dữ liệu đơn hàng (data/raw) | ma_don_hang | Theo dõi vòng đời, trạng thái và các mốc thời gian của đơn hàng |
 | items | Dữ liệu chi tiết sản phẩm trong đơn (data/raw) | ma_don_hang, ma_san_pham_trong_don | Tính giá trị sản phẩm trong đơn hàng|
-| holidays | Dữ liệu ngày lễ (data/external) | ngay | Nhận diện ngày lễ để đối chiếu với thời điểm đặt hàng |
+| holidays | Dữ liệu ngày lễ (data/raw) | ngay | Nhận diện ngày lễ để đối chiếu với thời điểm đặt hàng |
 
 
 ## Chi tiết các cột theo từng bảng
