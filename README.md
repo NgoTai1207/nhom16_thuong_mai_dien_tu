@@ -123,7 +123,7 @@ nhom16_thuong_mai_dien_tu/
 ├── chay.py                          # Điểm vào duy nhất của chương trình (dùng argparse)
 ├── .gitignore                       # Danh sách tệp và thư mục loại trừ khỏi Git
 ├── data/
-│   ├── raw/                         # Dữ liệu gốc chỉ đọc (orders, order_items, holidays)
+│   ├── raw/                         # Dữ liệu gốc chỉ đọc (orders, items, holidays)
 │   ├── interim/                     # Dữ liệu trung gian (.parquet) sinh ra từ mã
 │   └── processed/                   # Dữ liệu sạch sau khi hợp nhất 3 bảng (clean_data.csv)
 ├── src/
